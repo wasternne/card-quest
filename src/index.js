@@ -19,6 +19,8 @@ const Game = {
 		.map(c => c[0]),
 
 	card: null,
+	step: null,
+	enemy: null,
 
 	start() {
 		this.nextCard();
@@ -67,34 +69,99 @@ const Game = {
 	},
 
 	openStep(stepId) {
-		let step = this.card.steps[stepId];
-		if (typeof step === "undefined") {
+		this.step = this.card.steps[stepId];
+		if (typeof this.step === "undefined") {
 			console.error("The card has no \"" + stepId + "\" step!")
 		}
-		if (typeof step.script !== "undefined" && step.script !== null) {
-			eval(step.script);
+		if (typeof this.step.script !== "undefined" && this.step.script !== null) {
+			eval(this.step.script);
 		}
-		document.getElementById("card-text").innerHTML = step.text;
-		document.getElementById("card-options").innerHTML = "";
-		for (let o in step.options) {
-			if (!step.options.hasOwnProperty(o)) continue;
-			let option = step.options[o];
+		if (typeof this.step.enemy !== "undefined" && this.step.enemy !== null) {
+			document.getElementById("screen-fight").style["display"] = "block";
+			document.getElementById("screen-peace").style["display"] = "none";
+			this.startFight(this.step.enemy);
+		} else {
+			document.getElementById("screen-fight").style["display"] = "none";
+			document.getElementById("screen-peace").style["display"] = "block";
+			document.getElementById("card-text").innerHTML = this.step.text;
+			document.getElementById("card-options").innerHTML = "";
+			for (let o in this.step.options) {
+				if (!this.step.options.hasOwnProperty(o)) continue;
+				let option = this.step.options[o];
+				if (typeof option.requirement !== "undefined" && option.requirement !== "" && !eval(option.requirement)) {
+					continue;
+				}
+				let elOption = document.createElement("div");
+				elOption.className = "card-option";
+				elOption.textContent = option.text;
+				// TODO Need to understand if there's a memory leak here.
+				// elOption.onclick = this.onOption.bind(this, o.id);
+				elOption.onclick = () => this.onOption(option);
+				document.getElementById("card-options").appendChild(elOption);
+			}
+			this.updateState();
+		}
+	},
+
+	startFight(enemy) {
+		this.enemy = {
+			// TODO Do not copy all of these.
+			name: enemy.name,
+			health: enemy.health,
+			success: enemy.success,
+			failure: enemy.failure,
+			escape: enemy.escape,
+			options: enemy.options
+		};
+		this.refreshFight();
+	},
+
+	refreshFight() {
+		if (this.enemy === null) {
+			console.error("Enemy is null!");
+		}
+		document.getElementById("enemy-name").innerHTML = this.enemy.name;
+		document.getElementById("enemy-health").innerHTML = this.enemy.health;
+		let elFightOptions = document.getElementById("fight-options");
+		elFightOptions.innerHTML = "";
+		for (let o in this.enemy.options) {
+			if (!this.enemy.options.hasOwnProperty(o)) continue;
+			let option = this.enemy.options[o];
 			if (typeof option.requirement !== "undefined" && option.requirement !== "" && !eval(option.requirement)) {
 				continue;
 			}
 			let elOption = document.createElement("div");
-			elOption.setAttribute("id", option.id);
-			elOption.className = "card-option";
+			elOption.className = "fight-option";
 			elOption.textContent = option.text;
 			// TODO Need to understand if there's a memory leak here.
 			// elOption.onclick = this.onOption.bind(this, o.id);
-			elOption.onclick = () => this.onOption(option);
-			document.getElementById("card-options").appendChild(elOption);
+			elOption.onclick = () => eval(option.script);
+			document.getElementById("fight-options").appendChild(elOption);
 		}
 		this.updateState();
 	},
 
+	attack(damage) {
+		this.enemy.health -= damage;
+		if (this.enemy.health <= 0) {
+			let successStep = this.enemy.success;
+			this.enemy = null;
+			this.openStep(successStep);
+		} else {
+			this.refreshFight();
+		}
+	},
+
+	escape() {
+		let escapeStep = this.enemy.escape;
+		this.enemy = null;
+		this.openStep(escapeStep);
+	},
+
 	onOption(option) {
+		if (typeof option.script !== "undefined" && option.script !== null) {
+			eval(option.script);
+		}
 		let success = typeof option.check === "undefined" || option.check === "" || eval(option.check);
 		let resultId = success ? option.success : option.failure;
 		if (typeof resultId === "undefined" || resultId === "") {
@@ -111,6 +178,10 @@ const Game = {
 		document.getElementById("state-karma").innerHTML = this.state.karma;
 		document.getElementById("state-money").innerHTML = this.state.money;
 		document.getElementById("state-satiation").innerHTML = this.state.satiation;
+		if (this.enemy !== null) {
+			document.getElementById("enemy-name").innerHTML = this.enemy.name;
+			document.getElementById("enemy-health").innerHTML = this.enemy.health;
+		}
 	}
 };
 

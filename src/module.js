@@ -1,6 +1,6 @@
 const MODULE = {
 	deck: [
-		{
+/*		{
 			title: "Bad start",
 			steps: {
 				"start": {
@@ -1998,18 +1998,134 @@ const MODULE = {
 					}
 				}
 			}
-		},
+		},*/
 		{
-			title: "Город",
+			// TODO Change the name.
+			title: "Топи",
 			cooldowns: {
 				"locations": 2
 			},
 			steps: {
 				"start": {
-					text: "Чего тут только нет.",
+					// TODO Swamps do not look like this. Go to swamp, walk a bit and return with a better description.
+					text: "Земля постепенно становится все более заболоченной. Траву местами сменяет мох, и все чаще дорогу преграждают ручейки и озерца.",
 					options: {
-						"auction": {
-							text: "Аукцион"
+						"ok": {
+							text: "Ну и что? Мне не привыкать ходить по болотам. Люблю их!",
+							success: "swamp"
+						},
+						"leave": {
+							text: "Кошмар какой! Срочно выбираться отсюда.",
+							// TODO Add skill check: orientation in wilds. And add skill check UI.
+							check: "Math.random() > 0.5",
+							success: "finish",
+							failure: "swamp"
+						}
+					}
+				},
+				"finish": {
+					text: "После недолгих поисков ты находишь тропинку, постепенно превращающуюся в торную дорогу, огибающую трясины и озера стороной.",
+					options: {
+						"ok": {
+							text: "Вознести хвалу духам-хранителям и идти дальше."
+						}
+					}
+				},
+				"swamp": {
+					text: "Петляя и теряясь в зарослях рогоза, тропа в конце концов приводит тебя к озеру и... уходит под воду.",
+					options: {
+						"ok": {
+							text: "Напиться воды.",
+							// TODO Add skill check: dodge. And add skill check UI.
+							check: "Math.random() > 0.5",
+							success: "dodged",
+							failure: "not dodged"
+						},
+						"leave": {
+							text: "Искать способ выбраться отсюда.",
+							script: "Game.state.satiation --;",
+							// TODO Add skill check: orientation in wilds. And add skill check UI.
+							check: "Math.random() > 0.5",
+							success: "finish",
+							failure: "still swamp"
+						}
+					}
+				},
+				"still swamp": {
+					text: "Спустя долгое время ты выбираешься на еще одну тропинку... Или ту же самую?..",
+					script: "Game.state.satiation --;",
+					options: {
+						"leave": {
+							text: "Идти по тропе",
+							// TODO Add skill check: orientation in wilds. And add skill check UI.
+							check: "Math.random() > 0.5",
+							success: "finish",
+							failure: "swamp"
+						}
+					}
+				},
+				"dodged": {
+					text: "Наклонившись над озером, чтобы зачерпнуть воды, ты вовремя замечаешь, как со дна поднимаются пузыри - и вовремя отскакиваешь назад!",
+					options: {
+						"ok": {
+							text: "Бой",
+							success: "fight"
+						},
+						"leave": {
+							text: "Попытаться сбежать",
+							// TODO Add skill check: escape. And add skill check UI.
+							check: "Math.random() > 0.5",
+							success: "run away",
+							failure: "fight"
+						}
+					}
+				},
+				"not dodged": {
+					text: "Наклонившись над озером, чтобы зачерпнуть воды, ты поскальзываешься и падаешь прямо в воду... Навстречу поднимающимся из глубины щупальцам!",
+					script: "Game.state.health --;",
+					options: {
+						"ok": {
+							text: "Бой",
+							success: "fight"
+						}
+					}
+				},
+				"fight": {
+					enemy: {
+						// TODO Fight!
+						name: "Болотный спрут",
+						health: 10,
+						success: "victory",
+						failure: "defeat",
+						escape: "run away",
+						options: {
+							"attack": {
+								text: "Подергать щупальце",
+								script: "Game.attack(1);"
+							},
+							"leave": {
+								text: "Бежать",
+								script: "Game.escape();"
+							}
+						}
+					},
+				},
+				"defeat": {
+					text: "Ты бессильно трепыхаешься, с ужасом наблюдая щупальце, копающееся в твоих кишках..."
+				},
+				"victory": {
+					text: "Содрав с монстра шкуру, ты немного переводишь дух - и отправляешься дальше в путь.",
+					options: {
+						"ok": {
+							text: "Вознести хвалу духам-хранителям и идти дальше."
+						}
+					}
+				},
+				"run away": {
+					text: "В ужасе ты бежишь, не разбирая пути, пока наконец не выбираешься на торную дорогу, уводящую прочь от болот с их ужасами.",
+					options: {
+						"ok": {
+							text: "Вознести хвалу духам-хранителям и идти дальше."
 						}
 					}
 				}
