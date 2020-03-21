@@ -7,6 +7,15 @@ const RNG = {
 	}
 };
 
+class UI {
+	static setMode(mode) {
+		let elScreens = document.getElementsByClassName("screen");
+		for (let screen of elScreens) {
+			screen.style['display'] = ("screen-" + mode === screen.getAttribute("id")) ? null : "none";
+		}
+	}
+}
+
 class Battle {
 	constructor(enemyData) {
 		this.enemy = {
@@ -81,7 +90,10 @@ const Game = {
 		money: 0,
 		karma: 0,
 		fame: 0,
-		energy: 0
+		energy: {
+			max: 10,
+			level: 10
+		}
 	},
 
 	inventory: [
@@ -144,6 +156,7 @@ const Game = {
 	battle: null,
 
 	start() {
+		UI.setMode("peace");
 		this.nextCard();
 	},
 
@@ -198,12 +211,8 @@ const Game = {
 			eval(this.step.script);
 		}
 		if (typeof this.step.enemy !== "undefined" && this.step.enemy !== null) {
-			document.getElementById("screen-fight").style["display"] = "block";
-			document.getElementById("screen-peace").style["display"] = "none";
 			this.startFight(this.step.enemy);
 		} else {
-			document.getElementById("screen-fight").style["display"] = "none";
-			document.getElementById("screen-peace").style["display"] = "block";
 			document.getElementById("card-text").innerHTML = this.step.text;
 			document.getElementById("card-options").innerHTML = "";
 			for (let o in this.step.options) {
@@ -226,6 +235,7 @@ const Game = {
 
 	startFight(enemy) {
 		this.battle = new Battle(enemy);
+		UI.setMode("fight");
 		this.refreshFight(enemy.introText);
 	},
 
@@ -250,7 +260,7 @@ const Game = {
 		document.getElementById("enemy-name").innerHTML = this.battle.enemy.name;
 		document.getElementById("enemy-health").innerHTML = this.battle.enemy.health.level;
 		document.getElementById("fight-text").innerHTML = description;
-		this.updateState();
+		Game.updateState();
 	},
 
 	escape() {
@@ -273,7 +283,7 @@ const Game = {
 	},
 
 	updateState() {
-		document.getElementById("state-energy").innerHTML = this.state.energy;
+		document.getElementById("state-energy").innerHTML = this.state.energy.level + "/" + this.state.energy.max;
 		document.getElementById("state-fame").innerHTML = this.state.fame;
 		document.getElementById("state-health").innerHTML = this.state.health.level + "/" + this.state.health.max;
 		document.getElementById("state-karma").innerHTML = this.state.karma > 0 ? ("+" + this.state.karma) : this.state.karma;

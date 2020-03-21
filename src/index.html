@@ -1,34 +1,141 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-	<meta charset="UTF-8">
-	<title>Xianxia</title>
-	<script src="module.js"></script>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no">
+    <title>Xianxia</title>
+    <script src="module.js"></script>
     <style>
         .grey { color: #666666; }
         .red { color: #660000; }
         .green { color: #006600; }
+
+        body {
+            padding: 0;
+            margin: 0;
+        }
+
+        .screen {
+            flex: 1 1 auto;
+            align-self: stretch;
+        }
+
+        #container {
+            position: fixed;
+            top: 0;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            padding: 0;
+            margin: 0;
+
+            display: flex;
+            flex-direction: column;
+            flex-wrap: nowrap;
+            justify-content: flex-start;
+            align-content: stretch;
+            align-items: flex-start;
+        }
+
+        #card {
+        }
+
+        #card-title {
+
+        }
+
+        #card-img {
+
+        }
+
+        #card-text {
+
+        }
+
+        #card-options {
+
+        }
+
+        #character-bar {
+            flex: 0 1 auto;
+            align-self: stretch;
+
+            display: flex;
+            flex-direction: row;
+            flex-wrap: nowrap;
+            align-content: stretch;
+
+            padding: 5px;
+            border-top: 1px solid #000;
+        }
+
+        #character-portrait {
+            flex: 0 1 auto;
+
+            width: 64px;
+            min-width: 64px;
+            height: 64px;
+
+            background-color: #999;
+        }
+
+        #parameter-bar {
+            flex: 1 1 auto;
+            align-self: stretch;
+
+            display: flex;
+            flex-direction: column;
+        }
+
+        .parameter-row {
+            flex: 1 1 auto;
+
+            display: flex;
+            flex-direction: row;
+            flex-wrap: wrap;
+            justify-content: space-around;
+        }
+
+        .parameter {
+            flex: 0 1 auto;
+            align-self: center;
+
+            text-align: center;
+            margin: 0 2px;
+        }
     </style>
 </head>
 <body>
-<div>
-	<div>Здоровье:&nbsp;<span id="state-health"></span></div>
-	<div>Сытость:&nbsp;<span id="state-satiation"></span></div>
-	<div>Золото:&nbsp;<span id="state-money"></span></div>
-	<div>Карма:&nbsp;<span id="state-karma"></span></div>
-	<div>Слава:&nbsp;<span id="state-fame"></span></div>
-	<div>Энергия:&nbsp;<span id="state-energy"></span></div>
-</div>
-<div id="screen-fight">
-	<div>Враг:&nbsp;<span id="enemy-name"></span></div>
-	<div>Здоровье врага:&nbsp;<span id="enemy-health"></span></div>
-    <div id="fight-text"></div>
-    <div id="fight-options"></div>
-</div>
-<div id="screen-peace">
-	<div id="card-title"></div>
-	<div id="card-text"></div>
-	<div id="card-options"></div>
+<div id="container">
+    <div class="screen" id="screen-fight">
+        <div>Враг:&nbsp;<span id="enemy-name"></span></div>
+        <div>Здоровье врага:&nbsp;<span id="enemy-health"></span></div>
+        <div id="fight-text"></div>
+        <div id="fight-options"></div>
+    </div>
+    <div class="screen" id="screen-peace">
+        <div id="card">
+            <div id="card-title"></div>
+            <div id="card-img"></div>
+            <div id="card-text"></div>
+            <div id="card-options"></div>
+        </div>
+    </div>
+    <div id="character-bar">
+        <div id="character-portrait"></div>
+        <div id="parameter-bar">
+            <div class="parameter-row">
+                <span class="parameter">Здоровье&nbsp;<span id="state-health"></span></span>
+                <span class="parameter">Сытость&nbsp;<span id="state-satiation"></span></span>
+                <span class="parameter">Энергия&nbsp;<span id="state-energy"></span></span>
+            </div>
+            <div class="parameter-row">
+                <span class="parameter">Золото&nbsp;<span id="state-money"></span></span>
+                <span class="parameter">Карма&nbsp;<span id="state-karma"></span></span>
+                <span class="parameter">Слава&nbsp;<span id="state-fame"></span></span>
+            </div>
+        </div>
+    </div>
 </div>
 <script src="index.js"></script>
 </body>
