@@ -20,6 +20,8 @@ class Battle {
 	constructor(enemyData) {
 		this.enemy = {
 			name: enemyData.name,
+			success: enemyData.success,
+			failure: enemyData.failure,
 			health: {
 				max: enemyData.health,
 				level: enemyData.health
@@ -245,7 +247,26 @@ const Game = {
 		}
 		let elFightOptions = document.getElementById("fight-options");
 		elFightOptions.innerHTML = "";
-		for (let item of Game.inventory) {
+
+		if (Game.state.health.level <= 0) {
+			let elOption = document.createElement("div");
+			elOption.className = "fight-option";
+			elOption.textContent = "Поражение";
+			elOption.onclick = () => {
+				UI.setMode("peace");
+				this.openStep(this.battle.enemy.failure);
+			};
+			document.getElementById("fight-options").appendChild(elOption);
+		} else if (this.battle.enemy.health.level <= 0) {
+			let elOption = document.createElement("div");
+			elOption.className = "fight-option";
+			elOption.textContent = "Победа";
+			elOption.onclick = () => {
+				UI.setMode("peace");
+				this.openStep(this.battle.enemy.success);
+			};
+			document.getElementById("fight-options").appendChild(elOption);
+		} else for (let item of Game.inventory) {
 			if (typeof item.actions === "undefined" || item.actions === null) continue;
 			for (let action of item.actions) {
 				let elOption = document.createElement("div");
@@ -261,12 +282,6 @@ const Game = {
 		document.getElementById("enemy-health").innerHTML = this.battle.enemy.health.level;
 		document.getElementById("fight-text").innerHTML = description;
 		Game.updateState();
-	},
-
-	escape() {
-		let escapeStep = this.enemy.escape;
-		this.enemy = null;
-		this.openStep(escapeStep);
 	},
 
 	onOption(option) {
