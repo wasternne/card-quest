@@ -109,19 +109,19 @@ const Game = {
 			actions: [
 				{
 					attack: true,
-					name: "feint",
+					name: "Финт (меч)",
 					attackText: "Ты демонстративно замахиваешься, но в последний момент меняешь направление удара!",
 					successText: "Обманув врага, ты успешно обходишь его защиту!",
 					cooldown: 1,
 					min: 1,
-					max: 4
+					max: 3
 				},
 				{
 					attack: false,
-					name: "fly away",
+					name: "Парение (меч)",
 					attackText: "Запрыгнув на меч, ты пытаешься взлететь, ускользнув от вражеских атак...",
 					successText: "На несколько секунд ты воспаряешь над полем боя, ускользая от вражеских атак!",
-					cooldown: 0,
+					cooldown: 1,
 					min: 2,
 					max: 2
 				}
@@ -133,12 +133,30 @@ const Game = {
 			actions: [
 				{
 					attack: true,
-					name: "Heavenly Fire",
+					name: "Огненный Дождь (заклинание)",
+					energy: 3,
 					attackText: "Мысленно ты взываешь к Небесам о помощи...",
 					successText: "Поток яростного пламени низвергается на землю, обжигая твоего врага!",
 					cooldown: 0,
 					min: 2,
-					max: 3
+					max: 5
+				}
+			]
+		},
+		{
+			id: "fire",
+			name: "Berserk Pill",
+			actions: [
+				{
+					attack: false,
+					name: "Берсерк (пилююля)",
+					count: 12,
+					energy: 1,
+					attackText: "Ты спешно проглатываешь пилюлю...",
+					successText: "Ты не должен видеть это сообщение!",
+					cooldown: 0,
+					min: 0,
+					max: 0
 				}
 			]
 		}
@@ -271,11 +289,38 @@ const Game = {
 			for (let action of item.actions) {
 				let elOption = document.createElement("div");
 				elOption.className = "fight-option";
-				elOption.textContent = action.name;
 				// TODO Need to understand if there's a memory leak here.
 				// elOption.onclick = this.onOption.bind(this, o.id);
 				elOption.onclick = () => this.battle.act(action);
+
 				document.getElementById("fight-options").appendChild(elOption);
+
+				let elOptionName = document.createElement("div");
+				elOptionName.className = "fight-option-name";
+				elOptionName.textContent = action.name;
+				elOption.appendChild(elOptionName);
+
+				if (typeof action.count !== "undefined" && action.count !== null && action.count !== 0) {
+					let elOptionCount = document.createElement("div");
+					elOptionCount.className = "fight-option-cost";
+					elOptionCount.textContent = action.count;
+					elOption.appendChild(elOptionCount);
+				}
+
+				if (typeof action.energy !== "undefined" && action.energy !== null && action.energy !== 0) {
+					let elOptionCost = document.createElement("div");
+					elOptionCost.className = "fight-option-cost";
+					elOptionCost.textContent = "⚡" + action.energy; // TODO Fuck Unicode.
+					elOption.appendChild(elOptionCost);
+				}
+
+				// TODO Make a sort of actions not supposed to be attacks or defences, and on them, make the enemy automatically succeed.
+				if (action.max > 0) {
+					let elOptionRange = document.createElement("div");
+					elOptionRange.className = "fight-option-cost";
+					elOptionRange.textContent = (action.attack ? '⚔' : '🛡') + action.min + "-" + action.max; // TODO Fuck Unicode.
+					elOption.appendChild(elOptionRange);
+				}
 			}
 		}
 		document.getElementById("fight-title").innerHTML = this.battle.enemy.name;
