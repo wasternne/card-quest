@@ -257,7 +257,7 @@ const Game = {
 				document.getElementById("fight-options").appendChild(elOption);
 			}
 		}
-		document.getElementById("enemy-name").innerHTML = this.battle.enemy.name;
+		document.getElementById("fight-title").innerHTML = this.battle.enemy.name;
 		document.getElementById("enemy-health").innerHTML = this.battle.enemy.health.level;
 		document.getElementById("fight-text").innerHTML = description;
 		Game.updateState();
