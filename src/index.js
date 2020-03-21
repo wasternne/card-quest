@@ -31,6 +31,17 @@ class Battle {
 	}
 
 	act(playerAction) {
+		let energyCost = (typeof playerAction.energy !== "undefined" && playerAction.energy !== null) ? playerAction.energy : 0;
+		if (energyCost > 0) {
+			if (Game.state.energy.level < playerAction.energy) {
+				console.error("Attempt to use an action of energy cost too high!");
+			}
+			Game.state.energy.level -= playerAction.energy;
+		} else if (Game.state.energy.level < Game.state.energy.max) {
+			// Energy regen.
+			Game.state.energy.level ++;
+		}
+
 		let description = "";
 
 		let playerRoll = RNG.roll(playerAction.min, playerAction.max);
@@ -151,7 +162,6 @@ const Game = {
 					attack: false,
 					name: "Берсерк (пилююля)",
 					count: 12,
-					energy: 1,
 					attackText: "Ты спешно проглатываешь пилюлю...",
 					successText: "Ты не должен видеть это сообщение!",
 					cooldown: 0,
@@ -249,6 +259,8 @@ const Game = {
 				elOption.onclick = () => this.onOption(option);
 				document.getElementById("card-options").appendChild(elOption);
 			}
+			// Fully regenerate energy every step. TODO Decide if this should be only when new card is opened.
+			this.state.energy.level = this.state.energy.max;
 			this.updateState();
 		}
 	},
@@ -287,11 +299,16 @@ const Game = {
 		} else for (let item of Game.inventory) {
 			if (typeof item.actions === "undefined" || item.actions === null) continue;
 			for (let action of item.actions) {
+				let energyCost = (typeof action.energy !== "undefined" && action.energy !== null) ?	action.energy : 0;
+				let energyEnough = energyCost <= this.state.energy.level;
+
 				let elOption = document.createElement("div");
-				elOption.className = "fight-option";
-				// TODO Need to understand if there's a memory leak here.
-				// elOption.onclick = this.onOption.bind(this, o.id);
-				elOption.onclick = () => this.battle.act(action);
+				elOption.className = energyEnough ? "fight-option" : "fight-option unavailable";
+				if (energyEnough) {
+					// TODO Need to understand if there's a memory leak here.
+					// elOption.onclick = this.onOption.bind(this, o.id);
+					elOption.onclick = () => this.battle.act(action);
+				}
 
 				document.getElementById("fight-options").appendChild(elOption);
 
