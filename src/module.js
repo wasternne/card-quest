@@ -2082,7 +2082,7 @@ const MODULE = {
 				},
 				"not dodged": {
 					text: "Наклонившись над озером, чтобы зачерпнуть воды, ты поскальзываешься и падаешь прямо в воду... Навстречу поднимающимся из глубины щупальцам!",
-					script: "Game.state.health --;",
+					script: "Game.state.health.value --;", // TODO Should be possible to die here.
 					options: {
 						"ok": {
 							text: "Бой",
@@ -2095,19 +2095,25 @@ const MODULE = {
 						// TODO Fight!
 						name: "Болотный спрут",
 						health: 10,
+						introText: "Гигантский спрут вылезает из болота!",
 						success: "victory",
 						failure: "defeat",
-						escape: "run away",
-						options: {
-							"attack": {
-								text: "Подергать щупальце",
-								script: "Game.attack(1);"
+						actions: [
+							{
+								attack: true,
+								attackText: "Спрут пытается обмотать тебя щупальцем!",
+								successText: "Кончик щупальца проникает тебе в рот!",
+								min: 1,
+								max: 3
 							},
-							"leave": {
-								text: "Бежать",
-								script: "Game.escape();"
+							{
+								attack: false,
+								attackText: "С неожиданным проворством спрут отползает обратно в болото...",
+								successText: "Твоя атака разрушает все на том месте, где... уже нет спрута.",
+								min: 1,
+								max: 3
 							}
-						}
+						]
 					},
 				},
 				"defeat": {

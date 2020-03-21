@@ -1,13 +1,134 @@
+const RNG = {
+	roll(min, max) {
+		return min + Math.floor(Math.random() * (max - min + 1));
+	},
+	rand(n) {
+		return Math.floor(Math.random() * n);
+	}
+};
+
+class Battle {
+	constructor(enemyData) {
+		this.enemy = {
+			name: enemyData.name,
+			health: {
+				max: enemyData.health,
+				level: enemyData.health
+			},
+			actions: enemyData.actions.slice()
+		};
+	}
+
+	act(playerAction) {
+		let description = "";
+
+		let playerRoll = RNG.roll(playerAction.min, playerAction.max);
+		description += "<div class='green'>" + playerAction.attackText + " " + (playerAction.attack ? "(attack:" : "(defence:") + playerRoll + ")" + "</div>";
+
+		let enemyAction = this.enemy.actions[RNG.rand(this.enemy.actions.length)];
+		let enemyRoll = RNG.roll(enemyAction.min, enemyAction.max);
+		description += "<div class='red'>" + enemyAction.attackText + " " + (enemyAction.attack ? "(attack:" : "(defence:") + enemyRoll + ")" + "</div>";
+
+		let playerPrevail = playerRoll > enemyRoll;
+		let enemyPrevail = enemyRoll > playerRoll;
+
+		if (typeof playerAction.onAttempt !== "undefined" && playerAction.onAttempt !== null) {
+			eval(playerAction.onAttempt);
+		}
+		if (typeof enemyAction.onAttempt !== "undefined" && enemyAction.onAttempt !== null) {
+			eval(enemyAction.onAttempt);
+		}
+
+		if (!(playerAction.attack || enemyAction.attack)) {
+			description += "<div class='grey'>" + "You both are defending..." + "</div>";
+		} else if (playerPrevail) {
+			description += "<div class='green'>" + "You prevail!" + "</div>";
+			description += "<div class='green'>" + playerAction.successText + "</div>";
+			if (typeof playerAction.onSuccess !== "undefined" && playerAction.onSuccess !== null) {
+				eval(playerAction.onSuccess);
+			}
+			if (playerAction.attack) {
+				this.enemy.health.level -= playerRoll;
+			}
+		} else if (enemyPrevail) {
+			description += "<div class='red'>" + "Enemy prevails!" + "</div>";
+			description += "<div class='red'>" + enemyAction.successText + "</div>";
+			if (typeof enemyAction.onSuccess !== "undefined" && enemyAction.onSuccess !== null) {
+				eval(enemyAction.onSuccess);
+			}
+			if (enemyAction.attack) {
+				Game.state.health.level -= enemyRoll;
+			}
+		} else {
+			description += "<div class='grey'>" + "You are equal..." + "</div>";
+		}
+
+		Game.refreshFight(description);
+	}
+}
+
 const Game = {
 
 	state: {
-		health: 100,
-		satiation: 100,
+		health: {
+			max: 10,
+			level: 10
+		},
+		satiation: {
+			max: 10,
+			level: 10
+		},
 		money: 0,
 		karma: 0,
 		fame: 0,
 		energy: 0
 	},
+
+	inventory: [
+		{
+			id: "monster-core-4",
+			name: "monster core (4th grade)"
+		},
+		{
+			id: "sword-1",
+			name: "wooden sword",
+			actions: [
+				{
+					attack: true,
+					name: "feint",
+					attackText: "Ты демонстративно замахиваешься, но в последний момент меняешь направление удара!",
+					successText: "Обманув врага, ты успешно обходишь его защиту!",
+					cooldown: 1,
+					min: 1,
+					max: 4
+				},
+				{
+					attack: false,
+					name: "fly away",
+					attackText: "Запрыгнув на меч, ты пытаешься взлететь, ускользнув от вражеских атак...",
+					successText: "На несколько секунд ты воспаряешь над полем боя, ускользая от вражеских атак!",
+					cooldown: 0,
+					min: 2,
+					max: 2
+				}
+			]
+		},
+		{
+			id: "fire",
+			name: "Heavenly Fire",
+			actions: [
+				{
+					attack: true,
+					name: "Heavenly Fire",
+					attackText: "Мысленно ты взываешь к Небесам о помощи...",
+					successText: "Поток яростного пламени низвергается на землю, обжигая твоего врага!",
+					cooldown: 0,
+					min: 2,
+					max: 3
+				}
+			]
+		}
+	],
 
 	cooldowns: {},
 	relations: {},
@@ -20,7 +141,7 @@ const Game = {
 
 	card: null,
 	step: null,
-	enemy: null,
+	battle: null,
 
 	start() {
 		this.nextCard();
@@ -104,52 +225,32 @@ const Game = {
 	},
 
 	startFight(enemy) {
-		this.enemy = {
-			// TODO Do not copy all of these.
-			name: enemy.name,
-			health: enemy.health,
-			success: enemy.success,
-			failure: enemy.failure,
-			escape: enemy.escape,
-			options: enemy.options
-		};
-		this.refreshFight();
+		this.battle = new Battle(enemy);
+		this.refreshFight(enemy.introText);
 	},
 
-	refreshFight() {
-		if (this.enemy === null) {
-			console.error("Enemy is null!");
+	refreshFight(description) {
+		if (this.battle === null) {
+			console.error("No battle is happening!");
 		}
-		document.getElementById("enemy-name").innerHTML = this.enemy.name;
-		document.getElementById("enemy-health").innerHTML = this.enemy.health;
 		let elFightOptions = document.getElementById("fight-options");
 		elFightOptions.innerHTML = "";
-		for (let o in this.enemy.options) {
-			if (!this.enemy.options.hasOwnProperty(o)) continue;
-			let option = this.enemy.options[o];
-			if (typeof option.requirement !== "undefined" && option.requirement !== "" && !eval(option.requirement)) {
-				continue;
+		for (let item of Game.inventory) {
+			if (typeof item.actions === "undefined" || item.actions === null) continue;
+			for (let action of item.actions) {
+				let elOption = document.createElement("div");
+				elOption.className = "fight-option";
+				elOption.textContent = action.name;
+				// TODO Need to understand if there's a memory leak here.
+				// elOption.onclick = this.onOption.bind(this, o.id);
+				elOption.onclick = () => this.battle.act(action);
+				document.getElementById("fight-options").appendChild(elOption);
 			}
-			let elOption = document.createElement("div");
-			elOption.className = "fight-option";
-			elOption.textContent = option.text;
-			// TODO Need to understand if there's a memory leak here.
-			// elOption.onclick = this.onOption.bind(this, o.id);
-			elOption.onclick = () => eval(option.script);
-			document.getElementById("fight-options").appendChild(elOption);
 		}
+		document.getElementById("enemy-name").innerHTML = this.battle.enemy.name;
+		document.getElementById("enemy-health").innerHTML = this.battle.enemy.health.level;
+		document.getElementById("fight-text").innerHTML = description;
 		this.updateState();
-	},
-
-	attack(damage) {
-		this.enemy.health -= damage;
-		if (this.enemy.health <= 0) {
-			let successStep = this.enemy.success;
-			this.enemy = null;
-			this.openStep(successStep);
-		} else {
-			this.refreshFight();
-		}
 	},
 
 	escape() {
@@ -174,14 +275,10 @@ const Game = {
 	updateState() {
 		document.getElementById("state-energy").innerHTML = this.state.energy;
 		document.getElementById("state-fame").innerHTML = this.state.fame;
-		document.getElementById("state-health").innerHTML = this.state.health;
-		document.getElementById("state-karma").innerHTML = this.state.karma;
+		document.getElementById("state-health").innerHTML = this.state.health.level + "/" + this.state.health.max;
+		document.getElementById("state-karma").innerHTML = this.state.karma > 0 ? ("+" + this.state.karma) : this.state.karma;
 		document.getElementById("state-money").innerHTML = this.state.money;
-		document.getElementById("state-satiation").innerHTML = this.state.satiation;
-		if (this.enemy !== null) {
-			document.getElementById("enemy-name").innerHTML = this.enemy.name;
-			document.getElementById("enemy-health").innerHTML = this.enemy.health;
-		}
+		document.getElementById("state-satiation").innerHTML = this.state.satiation.level + "/" + this.state.satiation.max;
 	}
 };
 
