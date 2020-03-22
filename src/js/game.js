@@ -45,10 +45,7 @@ class Game {
 	nextCard() {
 		this.updateCooldowns();
 		this.card = this.deck.find(c => c.checkRequirements());
-		if (typeof this.card === "undefined") {
-			// TODO Consider the situation when no available cards left.
-			console.error("No available cards left!")
-		}
+		if (typeof this.card === "undefined") throw "No available cards left!";
 		this.deck = this.deck.filter(c => c !== this.card);
 		this.openCard();
 	};
@@ -63,11 +60,9 @@ class Game {
 
 	openStep(stepId) {
 		this.step = this.card.steps[stepId];
-		if (typeof this.step === "undefined") {
-			console.error("The card has no \"" + stepId + "\" step!")
-		}
+		if (typeof this.step === "undefined") throw "The card has no \"" + stepId + "\" step!";
 		if (this.step.script !== null) eval(this.step.script);
-		if (typeof this.step.enemy !== "undefined" && this.step.enemy !== null) {
+		if (this.step.enemy !== null) {
 			this.startFight(this.step.enemy);
 		} else {
 			UI.updateCard(this.card.title, this.step.text);
@@ -125,10 +120,10 @@ class Game {
 	onOption(option) {
 		if (option.script !== null) eval(option.script);
 		let resultId = option.rollCheck() ? option.success : option.failure;
-		if (typeof resultId === "undefined" || resultId === "") {
-			this.nextCard();
-		} else {
+		if (resultId !== null) {
 			this.openStep(resultId);
+		} else {
+			this.nextCard();
 		}
 	};
 

@@ -9,5 +9,7 @@ class Step {
 		if (typeof data.options !== "undefined" && data.options !== null) {
 			data.options.forEach(optionData => this.options[optionData.id] = new Option(optionData));
 		}
+
+		if (this.enemy !== null && this.options.length > 0) throw "Enemy and options must not be present simultaneously!";
 	}
 }

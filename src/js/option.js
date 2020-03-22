@@ -3,7 +3,7 @@ class Option {
 		this.id = data.id;
 		this.text = data.text;
 		this.script = (typeof data.script === "undefined" || data.script === null) ? null : data.script;
-		this.success = data.success;
+		this.success = (typeof data.success === "undefined" || data.success === null) ? null : data.success;
 		this.requirement = (typeof data.requirement === "undefined" || data.requirement === null) ? null : data.requirement;
 
 		this.check = (typeof data.check === "undefined" || data.check === null) ? null : data.check;
