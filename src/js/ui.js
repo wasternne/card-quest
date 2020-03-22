@@ -53,7 +53,7 @@ class UI {
 
 	static addFightLoseOption(nextStep) {
 		let elOption = document.createElement("div");
-		elOption.className = "fight-option";
+		elOption.className = "fight-option-end";
 		elOption.textContent = "Поражение";
 		elOption.onclick = () => {
 			UI.setMode("peace");
@@ -64,7 +64,7 @@ class UI {
 
 	static addFightWinOption(nextStep) {
 		let elOption = document.createElement("div");
-		elOption.className = "fight-option";
+		elOption.className = "fight-option-end";
 		elOption.textContent = "Победа";
 		elOption.onclick = () => {
 			UI.setMode("peace");
