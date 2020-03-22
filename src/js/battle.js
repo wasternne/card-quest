@@ -36,32 +36,28 @@ class Battle {
 		description += "<div class='green'>" + playerAction.attackText + " " + (playerAction.attack ? "(attack:" : "(defence:") + playerRoll + ")" + "</div>";
 
 		let enemyAction = this.enemy.actions[RNG.rand(this.enemy.actions.length)];
-		let enemyRoll = RNG.roll(enemyAction.min, enemyAction.max);
+		let enemyRoll = enemyAction.roll();
 		description += "<div class='red'>" + enemyAction.attackText + " " + (enemyAction.attack ? "(attack:" : "(defence:") + enemyRoll + ")" + "</div>";
 
 		let playerPrevail = playerRoll > enemyRoll;
 		let enemyPrevail = enemyRoll > playerRoll;
 
-		eval(playerAction.onAttempt);
-		eval(enemyAction.onAttempt);
+		if (playerAction.onAttempt !== null) eval(playerAction.onAttempt);
+		if (enemyAction.onAttempt !== null) eval(enemyAction.onAttempt);
 
 		if (!(playerAction.attack || enemyAction.attack)) {
 			description += "<div class='grey'>You both are defending...</div>";
 		} else if (playerPrevail) {
 			description += "<div class='green'>You prevail!</div>";
 			description += "<div class='green'>" + playerAction.successText + "</div>";
-			if (typeof playerAction.onSuccess !== "undefined" && playerAction.onSuccess !== null) {
-				eval(playerAction.onSuccess);
-			}
+			if (playerAction.onSuccess !== null) eval(playerAction.onSuccess);
 			if (playerAction.attack) {
 				this.enemy.health.level -= playerRoll;
 			}
 		} else if (enemyPrevail) {
 			description += "<div class='red'>Enemy prevails!</div>";
 			description += "<div class='red'>" + enemyAction.successText + "</div>";
-			if (typeof enemyAction.onSuccess !== "undefined" && enemyAction.onSuccess !== null) {
-				eval(enemyAction.onSuccess);
-			}
+			if (enemyAction.onSuccess !== null) eval(enemyAction.onSuccess);
 			if (enemyAction.attack) {
 				GAME.state.health.level -= enemyRoll;
 			}

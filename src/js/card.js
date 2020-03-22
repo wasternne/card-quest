@@ -1,19 +1,12 @@
 class Card {
 	constructor(data) {
-		this.data = data;
-	}
+		this.id = data.id;
+		this.title = data.title;
+		this.cooldowns = (typeof data.cooldowns === "undefined" || data.cooldowns === null) ? {} : data.cooldowns;
+		this.requirement = (typeof data.requirement === "undefined" || data.requirement === null) ? null : data.requirement;
 
-	get id() {
-		return this.data.id;
-	}
-
-	get title() {
-		return this.data.title;
-	}
-
-	get cooldowns() {
-		if (typeof this.data.cooldowns === "undefined" || this.data.cooldowns === null) return {};
-		return this.data.cooldowns;
+		this.steps = {};
+		data.steps.forEach(stepData => this.steps[stepData.id] = new Step(stepData));
 	}
 
 	checkRequirements() {
@@ -22,8 +15,7 @@ class Card {
 			if (GAME.cooldowns.cards[cooldownId] > 0
 				&& this.cooldowns.hasOwnProperty(cooldownId)) return false;
 		}
-		return typeof this.data.requirement === "undefined"
-			|| this.data.requirement === ""
-			|| eval(this.data.requirement);
+		return this.requirement === null
+			|| eval(this.requirement);
 	}
 }

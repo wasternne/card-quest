@@ -12,8 +12,8 @@ class Action {
 		this.min = data.min;
 		this.max = data.max;
 		this.cooldown = (typeof data.cooldown === "undefined" || data.cooldown === null) ? 0 : data.cooldown;
-		this.onAttempt = (typeof data.onAttempt === "undefined" || data.onAttempt === null) ? "" : data.onAttempt;
-		this.onSuccess = (typeof data.onSuccess === "undefined" || data.onSuccess === null) ? "" : data.onSuccess;
+		this.onAttempt = (typeof data.onAttempt === "undefined" || data.onAttempt === null) ? null : data.onAttempt;
+		this.onSuccess = (typeof data.onSuccess === "undefined" || data.onSuccess === null) ? null : data.onSuccess;
 	}
 
 	roll() {

@@ -62,13 +62,11 @@ class Game {
 	};
 
 	openStep(stepId) {
-		this.step = this.card.data.steps[stepId];
+		this.step = this.card.steps[stepId];
 		if (typeof this.step === "undefined") {
 			console.error("The card has no \"" + stepId + "\" step!")
 		}
-		if (typeof this.step.script !== "undefined" && this.step.script !== null) {
-			eval(this.step.script);
-		}
+		if (this.step.script !== null) eval(this.step.script);
 		if (typeof this.step.enemy !== "undefined" && this.step.enemy !== null) {
 			this.startFight(this.step.enemy);
 		} else {
@@ -77,7 +75,7 @@ class Game {
 			for (let o in this.step.options) {
 				if (!this.step.options.hasOwnProperty(o)) continue;
 				let option = this.step.options[o];
-				if (typeof option.requirement !== "undefined" && option.requirement !== "" && !eval(option.requirement)) {
+				if (!option.checkRequirements()) {
 					continue;
 				}
 				UI.addCardOption(option);
@@ -125,11 +123,8 @@ class Game {
 	};
 
 	onOption(option) {
-		if (typeof option.script !== "undefined" && option.script !== null) {
-			eval(option.script);
-		}
-		let success = typeof option.check === "undefined" || option.check === "" || eval(option.check);
-		let resultId = success ? option.success : option.failure;
+		if (option.script !== null) eval(option.script);
+		let resultId = option.rollCheck() ? option.success : option.failure;
 		if (typeof resultId === "undefined" || resultId === "") {
 			this.nextCard();
 		} else {
