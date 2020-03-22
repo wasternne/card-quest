@@ -10,12 +10,12 @@ class UI {
 		document.getElementById("fight-options").innerHTML = "";
 	}
 
-	static addFightOption(energyEnough, cooldownReady, item, action, battle) {
+	static addFightOption(available, item, action, battle) {
 
 		let elOption = document.createElement("div");
 
-		elOption.className = (energyEnough && cooldownReady) ? "fight-option" : "fight-option unavailable";
-		if (energyEnough && cooldownReady) {
+		elOption.className = available ? "fight-option" : "fight-option unavailable";
+		if (available) {
 			// TODO Need to understand if there's a memory leak here.
 			// elOption.onclick = this.onOption.bind(this, o.id);
 			elOption.onclick = () => battle.act(item, action);
@@ -26,14 +26,14 @@ class UI {
 		elOptionName.textContent = action.name;
 		elOption.appendChild(elOptionName);
 
-		if (typeof action.consume !== "undefined" && action.consume !== null && action.consume) {
+		if (action.consume) {
 			let elOptionCount = document.createElement("div");
 			elOptionCount.className = "fight-option-cost";
 			elOptionCount.textContent = GAME.inventory.count(item.id);
 			elOption.appendChild(elOptionCount);
 		}
 
-		if (typeof action.energy !== "undefined" && action.energy !== null && action.energy !== 0) {
+		if (action.energy > 0) {
 			let elOptionCost = document.createElement("div");
 			elOptionCost.className = "fight-option-cost";
 			elOptionCost.textContent = "⚡" + action.energy; // TODO Fuck Unicode.

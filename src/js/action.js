@@ -1,0 +1,22 @@
+class Action {
+
+	// TODO Consider using #private fields.
+	constructor(data) {
+		this.id = data.id; // TODO Decide what to do with undefined values (e. g. for enemies)
+		this.name = data.name;
+		this.attack = data.attack;
+		this.consume = typeof data.consume !== "undefined" && data.consume !== null && data.consume;
+		this.energy = (typeof data.energy === "undefined" || data.energy === null) ? 0 : data.energy;
+		this.attackText = data.attackText;
+		this.successText = data.successText;
+		this.min = data.min;
+		this.max = data.max;
+		this.cooldown = (typeof data.cooldown === "undefined" || data.cooldown === null) ? 0 : data.cooldown;
+		this.onAttempt = (typeof data.onAttempt === "undefined" || data.onAttempt === null) ? "" : data.onAttempt;
+		this.onSuccess = (typeof data.onSuccess === "undefined" || data.onSuccess === null) ? "" : data.onSuccess;
+	}
+
+	roll() {
+		return RNG.roll(this.min, this.max);
+	}
+}

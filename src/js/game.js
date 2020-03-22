@@ -116,13 +116,10 @@ class Game {
 			if (!this.inventory.items.hasOwnProperty(itemId)) continue;
 			const item = LIBRARY.items[itemId];
 			if (typeof item === "undefined" || item === null) throw "Item not found: " + itemId;
-			if (typeof item.actions === "undefined" || item.actions === null) continue;
 			for (let action of item.actions) {
-				let energyCost = (typeof action.energy !== "undefined" && action.energy !== null) ?	action.energy : 0;
-				let energyEnough = energyCost <= this.state.energy.level;
-				let cooldown = this.cooldowns.actions[action.id];
-				let cooldownReady = typeof cooldown === "undefined" || cooldown === null || cooldown <= 0;
-				UI.addFightOption(energyEnough, cooldownReady, item, action, this.battle);
+				let energyEnough = action.energy <= this.state.energy.level;
+				let cooldownReady = this.remainingActionCooldown(action.id) <= 0;
+				UI.addFightOption(energyEnough && cooldownReady, item, action, this.battle);
 			}
 		}
 	};
@@ -139,4 +136,10 @@ class Game {
 			this.openStep(resultId);
 		}
 	};
+
+	remainingActionCooldown(actionId) {
+		const cd = this.cooldowns.actions[actionId];
+		if (typeof cd === "undefined" || cd === null) return 0;
+		return cd > 0 ? cd : 0;
+	}
 }
