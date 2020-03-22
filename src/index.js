@@ -1,12 +1,3 @@
-const RNG = {
-	roll(min, max) {
-		return min + Math.floor(Math.random() * (max - min + 1));
-	},
-	rand(n) {
-		return Math.floor(Math.random() * n);
-	}
-};
-
 class UI {
 	static setMode(mode) {
 		let elScreens = document.getElementsByClassName("screen");
@@ -33,28 +24,28 @@ class Battle {
 	act(item, playerAction) {
 		let energyCost = (typeof playerAction.energy !== "undefined" && playerAction.energy !== null) ? playerAction.energy : 0;
 		if (energyCost > 0) {
-			if (Game.state.energy.level < playerAction.energy) {
+			if (GAME.state.energy.level < playerAction.energy) {
 				console.error("Attempt to use an action of energy cost too high!");
 				return;// TODO Check the logic.
 			}
-			Game.state.energy.level -= playerAction.energy;
-		} else if (Game.state.energy.level < Game.state.energy.max) {
+			GAME.state.energy.level -= playerAction.energy;
+		} else if (GAME.state.energy.level < GAME.state.energy.max) {
 			// Energy regen.
-			Game.state.energy.level ++;
+			GAME.state.energy.level ++;
 		}
 
 		let cooldown = (typeof playerAction.cooldown !== "undefined" && playerAction.cooldown !== null) ? playerAction.cooldown : 0;
 		if (cooldown > 0) {
-			let currentCD = Game.cooldowns.actions[playerAction.id];
+			let currentCD = GAME.cooldowns.actions[playerAction.id];
 			if (typeof currentCD !== "undefined" && currentCD !== null && currentCD > 0) {
 				console.error("Attempt to use an action on cooldown!");
 				return;// TODO Check the logic.
 			}
-			Game.cooldowns.actions[playerAction.id] = playerAction.cooldown;
+			GAME.cooldowns.actions[playerAction.id] = playerAction.cooldown;
 		}
 
 		if (typeof playerAction.consume !== "undefined" && playerAction.consume !== null && playerAction.consume) {
-			Game.removeItem(item, 1);
+			GAME.removeItem(item, 1);
 		}
 
 		let description = "";
@@ -94,103 +85,126 @@ class Battle {
 				eval(enemyAction.onSuccess);
 			}
 			if (enemyAction.attack) {
-				Game.state.health.level -= enemyRoll;
+				GAME.state.health.level -= enemyRoll;
 			}
 		} else {
 			description += "<div class='grey'>" + "You are equal..." + "</div>";
 		}
 
-		Game.refreshFight(description);
+		GAME.refreshFight(description);
 	}
 }
 
-const Game = {
+class Game {
+	constructor() {
 
-	state: {
-		health: {
-			max: 10,
-			level: 10
-		},
-		satiation: {
-			max: 10,
-			level: 10
-		},
-		money: 0,
-		karma: 0,
-		fame: 0,
-		energy: {
-			max: 10,
-			level: 10
-		}
-	},
+		this.state= {
+			health: {
+				max: 10,
+				level: 10
+			},
+			satiation: {
+				max: 10,
+				level: 10
+			},
+			money: 0,
+			karma: 0,
+			fame: 0,
+			energy: {
+				max: 10,
+				level: 10
+			}
+		};
 
-	inventory: [
-		{
-			id: "monster-core-4",
-			name: "monster core (4th grade)"
-		},
-		{
-			id: "sword-1",
-			name: "wooden sword",
-			actions: [
-				{
-					id: "feint",
-					attack: true,
-					name: "Финт (меч)",
-					attackText: "Ты демонстративно замахиваешься, но в последний момент меняешь направление удара!",
-					successText: "Обманув врага, ты успешно обходишь его защиту!",
-					cooldown: 1,
-					min: 1,
-					max: 3
-				},
-				{
-					id: "soar",
-					attack: false,
-					name: "Парение (меч)",
-					attackText: "Запрыгнув на меч, ты пытаешься взлететь, ускользнув от вражеских атак...",
-					successText: "На несколько секунд ты воспаряешь над полем боя, ускользая от вражеских атак!",
-					cooldown: 0,
-					min: 2,
-					max: 2
-				}
-			]
-		},
-		{
-			id: "fire",
-			name: "Heavenly Fire",
-			actions: [
-				{
-					id: "heavenly-fire",
-					attack: true,
-					name: "Огненный Дождь (заклинание)",
-					energy: 3,
-					attackText: "Мысленно ты взываешь к Небесам о помощи...",
-					successText: "Поток яростного пламени низвергается на землю, обжигая твоего врага!",
-					cooldown: 0,
-					min: 2,
-					max: 5
-				}
-			]
-		},
-		{
-			id: "fire",
-			name: "Berserk Pill",
-			count: 3,
-			actions: [
-				{
-					id: "pill-berserk",
-					attack: false,
-					consume: true,
-					name: "Берсерк (пилююля)",
-					attackText: "Ты спешно проглатываешь пилюлю...",
-					successText: "Ты не должен видеть это сообщение!", // TODO Some items are not supposed to be successful. Support undefined successText.
-					onAttempt: "Game.state.health.level = Game.state.health.max;",
-					min: 0,
-					max: 0
-				}
-			]
-		}
-	],
+		this.inventory= [
+			{
+				id: "monster-core-4",
+				name: "monster core (4th grade)"
+			},
+			{
+				id: "sword-1",
+				name: "wooden sword",
+				actions: [
+					{
+						id: "feint",
+						attack: true,
+						name: "Финт (меч)",
+						attackText: "Ты демонстративно замахиваешься, но в последний момент меняешь направление удара!",
+						successText: "Обманув врага, ты успешно обходишь его защиту!",
+						cooldown: 1,
+						min: 1,
+						max: 3
+					},
+					{
+						id: "soar",
+						attack: false,
+						name: "Парение (меч)",
+						attackText: "Запрыгнув на меч, ты пытаешься взлететь, ускользнув от вражеских атак...",
+						successText: "На несколько секунд ты воспаряешь над полем боя, ускользая от вражеских атак!",
+						cooldown: 0,
+						min: 2,
+						max: 2
+					}
+				]
+			},
+			{
+				id: "fire",
+				name: "Heavenly Fire",
+				actions: [
+					{
+						id: "heavenly-fire",
+						attack: true,
+						name: "Огненный Дождь (заклинание)",
+						energy: 3,
+						attackText: "Мысленно ты взываешь к Небесам о помощи...",
+						successText: "Поток яростного пламени низвергается на землю, обжигая твоего врага!",
+						cooldown: 0,
+						min: 2,
+						max: 5
+					}
+				]
+			},
+			{
+				id: "fire",
+				name: "Berserk Pill",
+				count: 3,
+				actions: [
+					{
+						id: "pill-berserk",
+						attack: false,
+						consume: true,
+						name: "Берсерк (пилююля)",
+						attackText: "Ты спешно проглатываешь пилюлю...",
+						successText: "Ты не должен видеть это сообщение!", // TODO Some items are not supposed to be successful. Support undefined successText.
+						onAttempt: "GAME.state.health.level = GAME.state.health.max;",
+						min: 0,
+						max: 0
+					}
+				]
+			}
+		];
+
+		this.cooldowns= {
+			actions: {
+
+			},
+			cards: {
+
+			}
+		};
+		this.relations= {};
+		this.values= {};
+
+		this.deck= LIBRARY.deck();
+
+		this.card= null;
+		this.step= null;
+		this.battle= null;
+	}
+	start() {
+		UI.setMode("peace");
+		this.nextCard();
+	};
 
 	removeItem(item, count) {
 		// TODO Make inventory an object instead of array.
@@ -206,45 +220,21 @@ const Game = {
 		if (this.inventory[i].count === 0) {
 			this.inventory.splice(i, 1);
 		}
-	},
+	};
 
-	cooldowns: {
-		actions: {
-
-		},
-		cards: {
-
-		}
-	},
-	relations: {},
-	values: {},
-
-	deck: MODULE.deck
-		.map(c => [c, Math.random()])
-		.sort((a, b) => a[1] - b[1])
-		.map(c => c[0]),
-
-	card: null,
-	step: null,
-	battle: null,
-
-	start() {
-		UI.setMode("peace");
-		this.nextCard();
-	},
 
 	available(card) {
-		if (typeof card.requirement !== "undefined" && card.requirement !== "" && !eval(card.requirement)) {
+		if (typeof card.data.requirement !== "undefined" && card.data.requirement !== "" && !eval(card.data.requirement)) {
 			return false;
 		}
-		if (typeof card.cooldowns !== "undefined" && card.cooldowns !== null) {
-			for (let cd in card.cooldowns) {
-				if (!card.cooldowns.hasOwnProperty(cd)) continue;
+		if (typeof card.data.cooldowns !== "undefined" && card.data.cooldowns !== null) {
+			for (let cd in card.data.cooldowns) {
+				if (!card.data.cooldowns.hasOwnProperty(cd)) continue;
 				if (typeof this.cooldowns.cards[cd] !== "undefined" && this.cooldowns.cards[cd] > 0) return false;
 			}
 		}
 		return true;
-	},
+	};
 
 	updateCooldowns() {
 		for (let c in this.cooldowns.cards) {
@@ -255,7 +245,7 @@ const Game = {
 			if (!this.cooldowns.items.hasOwnProperty(c)) continue;
 			this.cooldowns.items[c]--;
 		}
-	},
+	};
 
 	nextCard() {
 		this.updateCooldowns();
@@ -266,21 +256,21 @@ const Game = {
 		}
 		this.deck = this.deck.filter(c => c !== this.card);
 		this.openCard();
-	},
+	};
 
 	openCard() {
-		if (typeof this.card.cooldowns !== "undefined" && this.card.cooldowns !== null) {
-			for (let c in this.card.cooldowns) {
-				if (!this.card.cooldowns.hasOwnProperty(c)) continue;
-				this.cooldowns.cards[c] = this.card.cooldowns[c];
+		if (typeof this.card.data.cooldowns !== "undefined" && this.card.data.cooldowns !== null) {
+			for (let c in this.card.data.cooldowns) {
+				if (!this.card.data.cooldowns.hasOwnProperty(c)) continue;
+				this.cooldowns.cards[c] = this.card.data.cooldowns[c];
 			}
 		}
-		document.getElementById("card-title").innerHTML = this.card.title;
+		document.getElementById("card-title").innerHTML = this.card.data.title;
 		this.openStep("start");
-	},
+	};
 
 	openStep(stepId) {
-		this.step = this.card.steps[stepId];
+		this.step = this.card.data.steps[stepId];
 		if (typeof this.step === "undefined") {
 			console.error("The card has no \"" + stepId + "\" step!")
 		}
@@ -310,13 +300,13 @@ const Game = {
 			this.state.energy.level = this.state.energy.max;
 			this.updateState();
 		}
-	},
+	};
 
 	startFight(enemy) {
 		this.battle = new Battle(enemy);
 		UI.setMode("fight");
 		this.refreshFight(enemy.introText);
-	},
+	};
 
 	refreshFight(description) {
 		if (this.battle === null) {
@@ -325,7 +315,7 @@ const Game = {
 		let elFightOptions = document.getElementById("fight-options");
 		elFightOptions.innerHTML = "";
 
-		if (Game.state.health.level <= 0) {
+		if (GAME.state.health.level <= 0) {
 			let elOption = document.createElement("div");
 			elOption.className = "fight-option";
 			elOption.textContent = "Поражение";
@@ -343,7 +333,7 @@ const Game = {
 				this.openStep(this.battle.enemy.success);
 			};
 			document.getElementById("fight-options").appendChild(elOption);
-		} else for (let item of Game.inventory) {
+		} else for (let item of GAME.inventory) {
 			if (typeof item.actions === "undefined" || item.actions === null) continue;
 			for (let action of item.actions) {
 				let energyCost = (typeof action.energy !== "undefined" && action.energy !== null) ?	action.energy : 0;
@@ -392,8 +382,8 @@ const Game = {
 		document.getElementById("fight-title").innerHTML = this.battle.enemy.name;
 		document.getElementById("enemy-health").innerHTML = this.battle.enemy.health.level;
 		document.getElementById("fight-text").innerHTML = description;
-		Game.updateState();
-	},
+		GAME.updateState();
+	};
 
 	onOption(option) {
 		if (typeof option.script !== "undefined" && option.script !== null) {
@@ -406,7 +396,7 @@ const Game = {
 		} else {
 			this.openStep(resultId);
 		}
-	},
+	};
 
 	updateState() {
 		document.getElementById("state-energy").innerHTML = this.state.energy.level + "/" + this.state.energy.max;
@@ -416,6 +406,4 @@ const Game = {
 		document.getElementById("state-money").innerHTML = this.state.money;
 		document.getElementById("state-satiation").innerHTML = this.state.satiation.level + "/" + this.state.satiation.max;
 	}
-};
-
-Game.start();
+}

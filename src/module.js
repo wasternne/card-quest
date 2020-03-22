@@ -1,5 +1,5 @@
 const MODULE = {
-	deck: [
+	cards: [
 /*		{
 			title: "Bad start",
 			steps: {
@@ -2082,7 +2082,7 @@ const MODULE = {
 				},
 				"not dodged": {
 					text: "Наклонившись над озером, чтобы зачерпнуть воды, ты поскальзываешься и падаешь прямо в воду... Навстречу поднимающимся из глубины щупальцам!",
-					script: "Game.state.health.value --;", // TODO Should be possible to die here.
+					script: "GAME.state.health.value --;", // TODO Should be possible to die here.
 					options: {
 						"ok": {
 							text: "Бой",
