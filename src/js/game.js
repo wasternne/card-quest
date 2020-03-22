@@ -1,100 +1,3 @@
-class UI {
-	static setMode(mode) {
-		let elScreens = document.getElementsByClassName("screen");
-		for (let screen of elScreens) {
-			screen.style['display'] = ("screen-" + mode === screen.getAttribute("id")) ? null : "none";
-		}
-	}
-}
-
-class Battle {
-	constructor(enemyData) {
-		this.enemy = {
-			name: enemyData.name,
-			success: enemyData.success,
-			failure: enemyData.failure,
-			health: {
-				max: enemyData.health,
-				level: enemyData.health
-			},
-			actions: enemyData.actions.slice()
-		};
-	}
-
-	act(item, playerAction) {
-		let energyCost = (typeof playerAction.energy !== "undefined" && playerAction.energy !== null) ? playerAction.energy : 0;
-		if (energyCost > 0) {
-			if (GAME.state.energy.level < playerAction.energy) {
-				console.error("Attempt to use an action of energy cost too high!");
-				return;// TODO Check the logic.
-			}
-			GAME.state.energy.level -= playerAction.energy;
-		} else if (GAME.state.energy.level < GAME.state.energy.max) {
-			// Energy regen.
-			GAME.state.energy.level ++;
-		}
-
-		let cooldown = (typeof playerAction.cooldown !== "undefined" && playerAction.cooldown !== null) ? playerAction.cooldown : 0;
-		if (cooldown > 0) {
-			let currentCD = GAME.cooldowns.actions[playerAction.id];
-			if (typeof currentCD !== "undefined" && currentCD !== null && currentCD > 0) {
-				console.error("Attempt to use an action on cooldown!");
-				return;// TODO Check the logic.
-			}
-			GAME.cooldowns.actions[playerAction.id] = playerAction.cooldown;
-		}
-
-		if (typeof playerAction.consume !== "undefined" && playerAction.consume !== null && playerAction.consume) {
-			GAME.removeItem(item, 1);
-		}
-
-		let description = "";
-
-		let playerRoll = RNG.roll(playerAction.min, playerAction.max);
-		description += "<div class='green'>" + playerAction.attackText + " " + (playerAction.attack ? "(attack:" : "(defence:") + playerRoll + ")" + "</div>";
-
-		let enemyAction = this.enemy.actions[RNG.rand(this.enemy.actions.length)];
-		let enemyRoll = RNG.roll(enemyAction.min, enemyAction.max);
-		description += "<div class='red'>" + enemyAction.attackText + " " + (enemyAction.attack ? "(attack:" : "(defence:") + enemyRoll + ")" + "</div>";
-
-		let playerPrevail = playerRoll > enemyRoll;
-		let enemyPrevail = enemyRoll > playerRoll;
-
-		if (typeof playerAction.onAttempt !== "undefined" && playerAction.onAttempt !== null) {
-			eval(playerAction.onAttempt);
-		}
-		if (typeof enemyAction.onAttempt !== "undefined" && enemyAction.onAttempt !== null) {
-			eval(enemyAction.onAttempt);
-		}
-
-		if (!(playerAction.attack || enemyAction.attack)) {
-			description += "<div class='grey'>" + "You both are defending..." + "</div>";
-		} else if (playerPrevail) {
-			description += "<div class='green'>" + "You prevail!" + "</div>";
-			description += "<div class='green'>" + playerAction.successText + "</div>";
-			if (typeof playerAction.onSuccess !== "undefined" && playerAction.onSuccess !== null) {
-				eval(playerAction.onSuccess);
-			}
-			if (playerAction.attack) {
-				this.enemy.health.level -= playerRoll;
-			}
-		} else if (enemyPrevail) {
-			description += "<div class='red'>" + "Enemy prevails!" + "</div>";
-			description += "<div class='red'>" + enemyAction.successText + "</div>";
-			if (typeof enemyAction.onSuccess !== "undefined" && enemyAction.onSuccess !== null) {
-				eval(enemyAction.onSuccess);
-			}
-			if (enemyAction.attack) {
-				GAME.state.health.level -= enemyRoll;
-			}
-		} else {
-			description += "<div class='grey'>" + "You are equal..." + "</div>";
-		}
-
-		GAME.refreshFight(description);
-	}
-}
-
 class Game {
 	constructor() {
 
@@ -222,20 +125,6 @@ class Game {
 		}
 	};
 
-
-	available(card) {
-		if (typeof card.data.requirement !== "undefined" && card.data.requirement !== "" && !eval(card.data.requirement)) {
-			return false;
-		}
-		if (typeof card.data.cooldowns !== "undefined" && card.data.cooldowns !== null) {
-			for (let cd in card.data.cooldowns) {
-				if (!card.data.cooldowns.hasOwnProperty(cd)) continue;
-				if (typeof this.cooldowns.cards[cd] !== "undefined" && this.cooldowns.cards[cd] > 0) return false;
-			}
-		}
-		return true;
-	};
-
 	updateCooldowns() {
 		for (let c in this.cooldowns.cards) {
 			if (!this.cooldowns.cards.hasOwnProperty(c)) continue;
@@ -249,7 +138,7 @@ class Game {
 
 	nextCard() {
 		this.updateCooldowns();
-		this.card = this.deck.find(c => this.available(c));
+		this.card = this.deck.find(c => c.checkRequirements());
 		if (typeof this.card === "undefined") {
 			// TODO Consider the situation when no available cards left.
 			console.error("No available cards left!")
@@ -259,13 +148,11 @@ class Game {
 	};
 
 	openCard() {
-		if (typeof this.card.data.cooldowns !== "undefined" && this.card.data.cooldowns !== null) {
-			for (let c in this.card.data.cooldowns) {
-				if (!this.card.data.cooldowns.hasOwnProperty(c)) continue;
-				this.cooldowns.cards[c] = this.card.data.cooldowns[c];
-			}
+		for (let c in this.card.cooldowns) {
+			if (!this.card.cooldowns.hasOwnProperty(c)) continue;
+			this.cooldowns.cards[c] = this.card.cooldowns[c];
 		}
-		document.getElementById("card-title").innerHTML = this.card.data.title;
+		document.getElementById("card-title").innerHTML = this.card.title;
 		this.openStep("start");
 	};
 
