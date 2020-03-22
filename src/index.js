@@ -30,16 +30,31 @@ class Battle {
 		};
 	}
 
-	act(playerAction) {
+	act(item, playerAction) {
 		let energyCost = (typeof playerAction.energy !== "undefined" && playerAction.energy !== null) ? playerAction.energy : 0;
 		if (energyCost > 0) {
 			if (Game.state.energy.level < playerAction.energy) {
 				console.error("Attempt to use an action of energy cost too high!");
+				return;// TODO Check the logic.
 			}
 			Game.state.energy.level -= playerAction.energy;
 		} else if (Game.state.energy.level < Game.state.energy.max) {
 			// Energy regen.
 			Game.state.energy.level ++;
+		}
+
+		let cooldown = (typeof playerAction.cooldown !== "undefined" && playerAction.cooldown !== null) ? playerAction.cooldown : 0;
+		if (cooldown > 0) {
+			let currentCD = Game.cooldowns.actions[playerAction.id];
+			if (typeof currentCD !== "undefined" && currentCD !== null && currentCD > 0) {
+				console.error("Attempt to use an action on cooldown!");
+				return;// TODO Check the logic.
+			}
+			Game.cooldowns.actions[playerAction.id] = playerAction.cooldown;
+		}
+
+		if (typeof playerAction.consume !== "undefined" && playerAction.consume !== null && playerAction.consume) {
+			Game.removeItem(item, 1);
 		}
 
 		let description = "";
@@ -119,6 +134,7 @@ const Game = {
 			name: "wooden sword",
 			actions: [
 				{
+					id: "feint",
 					attack: true,
 					name: "Финт (меч)",
 					attackText: "Ты демонстративно замахиваешься, но в последний момент меняешь направление удара!",
@@ -128,11 +144,12 @@ const Game = {
 					max: 3
 				},
 				{
+					id: "soar",
 					attack: false,
 					name: "Парение (меч)",
 					attackText: "Запрыгнув на меч, ты пытаешься взлететь, ускользнув от вражеских атак...",
 					successText: "На несколько секунд ты воспаряешь над полем боя, ускользая от вражеских атак!",
-					cooldown: 1,
+					cooldown: 0,
 					min: 2,
 					max: 2
 				}
@@ -143,6 +160,7 @@ const Game = {
 			name: "Heavenly Fire",
 			actions: [
 				{
+					id: "heavenly-fire",
 					attack: true,
 					name: "Огненный Дождь (заклинание)",
 					energy: 3,
@@ -157,14 +175,16 @@ const Game = {
 		{
 			id: "fire",
 			name: "Berserk Pill",
+			count: 3,
 			actions: [
 				{
+					id: "pill-berserk",
 					attack: false,
+					consume: true,
 					name: "Берсерк (пилююля)",
-					count: 12,
 					attackText: "Ты спешно проглатываешь пилюлю...",
-					successText: "Ты не должен видеть это сообщение!",
-					cooldown: 0,
+					successText: "Ты не должен видеть это сообщение!", // TODO Some items are not supposed to be successful. Support undefined successText.
+					onAttempt: "Game.state.health.level = Game.state.health.max;",
 					min: 0,
 					max: 0
 				}
@@ -172,7 +192,30 @@ const Game = {
 		}
 	],
 
-	cooldowns: {},
+	removeItem(item, count) {
+		// TODO Make inventory an object instead of array.
+		let i = this.inventory.indexOf(item);
+		if (i < 0) {
+			console.error("Item not found: " + item.id);
+			return;
+		}
+		if (this.inventory[i].count <= 0) {
+			console.error("Item count <= 0: " + item.id);
+		}
+		this.inventory[i].count --;
+		if (this.inventory[i].count === 0) {
+			this.inventory.splice(i, 1);
+		}
+	},
+
+	cooldowns: {
+		actions: {
+
+		},
+		cards: {
+
+		}
+	},
 	relations: {},
 	values: {},
 
@@ -197,16 +240,20 @@ const Game = {
 		if (typeof card.cooldowns !== "undefined" && card.cooldowns !== null) {
 			for (let cd in card.cooldowns) {
 				if (!card.cooldowns.hasOwnProperty(cd)) continue;
-				if (typeof this.cooldowns[cd] !== "undefined" && this.cooldowns[cd] > 0) return false;
+				if (typeof this.cooldowns.cards[cd] !== "undefined" && this.cooldowns.cards[cd] > 0) return false;
 			}
 		}
 		return true;
 	},
 
 	updateCooldowns() {
-		for (let c in this.cooldowns) {
-			if (!this.cooldowns.hasOwnProperty(c)) continue;
-			this.cooldowns[c]--;
+		for (let c in this.cooldowns.cards) {
+			if (!this.cooldowns.cards.hasOwnProperty(c)) continue;
+			this.cooldowns.cards[c]--;
+		}
+		for (let c in this.cooldowns.items) {
+			if (!this.cooldowns.items.hasOwnProperty(c)) continue;
+			this.cooldowns.items[c]--;
 		}
 	},
 
@@ -225,7 +272,7 @@ const Game = {
 		if (typeof this.card.cooldowns !== "undefined" && this.card.cooldowns !== null) {
 			for (let c in this.card.cooldowns) {
 				if (!this.card.cooldowns.hasOwnProperty(c)) continue;
-				this.cooldowns[c] = this.card.cooldowns[c];
+				this.cooldowns.cards[c] = this.card.cooldowns[c];
 			}
 		}
 		document.getElementById("card-title").innerHTML = this.card.title;
@@ -301,13 +348,15 @@ const Game = {
 			for (let action of item.actions) {
 				let energyCost = (typeof action.energy !== "undefined" && action.energy !== null) ?	action.energy : 0;
 				let energyEnough = energyCost <= this.state.energy.level;
+				let cooldown = this.cooldowns.actions[action.id];
+				let cooldownReady = typeof cooldown === "undefined" || cooldown === null || cooldown <= 0;
 
 				let elOption = document.createElement("div");
-				elOption.className = energyEnough ? "fight-option" : "fight-option unavailable";
-				if (energyEnough) {
+				elOption.className = (energyEnough && cooldownReady) ? "fight-option" : "fight-option unavailable";
+				if (energyEnough && cooldownReady) {
 					// TODO Need to understand if there's a memory leak here.
 					// elOption.onclick = this.onOption.bind(this, o.id);
-					elOption.onclick = () => this.battle.act(action);
+					elOption.onclick = () => this.battle.act(item, action);
 				}
 
 				document.getElementById("fight-options").appendChild(elOption);
@@ -317,10 +366,10 @@ const Game = {
 				elOptionName.textContent = action.name;
 				elOption.appendChild(elOptionName);
 
-				if (typeof action.count !== "undefined" && action.count !== null && action.count !== 0) {
+				if (typeof action.consume !== "undefined" && action.consume !== null && action.consume) {
 					let elOptionCount = document.createElement("div");
 					elOptionCount.className = "fight-option-cost";
-					elOptionCount.textContent = action.count;
+					elOptionCount.textContent = item.count;
 					elOption.appendChild(elOptionCount);
 				}
 
