@@ -1,128 +1,34 @@
 class Game {
 	constructor() {
 
-		this.state= {
-			health: {
-				max: 10,
-				level: 10
-			},
-			satiation: {
-				max: 10,
-				level: 10
-			},
+		this.state = {
+			health: { max: 10, level: 10 },
+			energy: { max: 10, level: 10 },
+			satiation: { max: 10, level: 10 },
 			money: 0,
 			karma: 0,
-			fame: 0,
-			energy: {
-				max: 10,
-				level: 10
-			}
+			fame: 0
 		};
 
-		this.inventory= [
-			{
-				id: "monster-core-4",
-				name: "monster core (4th grade)"
-			},
-			{
-				id: "sword-1",
-				name: "wooden sword",
-				actions: [
-					{
-						id: "feint",
-						attack: true,
-						name: "Финт (меч)",
-						attackText: "Ты демонстративно замахиваешься, но в последний момент меняешь направление удара!",
-						successText: "Обманув врага, ты успешно обходишь его защиту!",
-						cooldown: 1,
-						min: 1,
-						max: 3
-					},
-					{
-						id: "soar",
-						attack: false,
-						name: "Парение (меч)",
-						attackText: "Запрыгнув на меч, ты пытаешься взлететь, ускользнув от вражеских атак...",
-						successText: "На несколько секунд ты воспаряешь над полем боя, ускользая от вражеских атак!",
-						cooldown: 0,
-						min: 2,
-						max: 2
-					}
-				]
-			},
-			{
-				id: "fire",
-				name: "Heavenly Fire",
-				actions: [
-					{
-						id: "heavenly-fire",
-						attack: true,
-						name: "Огненный Дождь (заклинание)",
-						energy: 3,
-						attackText: "Мысленно ты взываешь к Небесам о помощи...",
-						successText: "Поток яростного пламени низвергается на землю, обжигая твоего врага!",
-						cooldown: 0,
-						min: 2,
-						max: 5
-					}
-				]
-			},
-			{
-				id: "fire",
-				name: "Berserk Pill",
-				count: 3,
-				actions: [
-					{
-						id: "pill-berserk",
-						attack: false,
-						consume: true,
-						name: "Берсерк (пилююля)",
-						attackText: "Ты спешно проглатываешь пилюлю...",
-						successText: "Ты не должен видеть это сообщение!", // TODO Some items are not supposed to be successful. Support undefined successText.
-						onAttempt: "GAME.state.health.level = GAME.state.health.max;",
-						min: 0,
-						max: 0
-					}
-				]
-			}
-		];
+		this.inventory = new Inventory();
 
-		this.cooldowns= {
-			actions: {
-
-			},
-			cards: {
-
-			}
+		this.cooldowns = {
+			actions: { },
+			cards: { }
 		};
-		this.relations= {};
-		this.values= {};
+		this.relations = {};
+		this.values = {};
 
 		this.deck= LIBRARY.deck();
 
-		this.card= null;
-		this.step= null;
-		this.battle= null;
+		this.card = null;
+		this.step = null;
+		this.battle = null;
 	}
+
 	start() {
 		UI.setMode("peace");
 		this.nextCard();
-	};
-
-	removeItem(item, count) {
-		// TODO Make inventory an object instead of array.
-		let i = this.inventory.indexOf(item);
-		if (i < 0) {
-			console.error("Item not found: " + item.id);
-			return;
-		}
-		if (this.inventory[i].count <= 0) {
-			console.error("Item count <= 0: " + item.id);
-		}
-		this.inventory[i].count --;
-		if (this.inventory[i].count === 0) {
-			this.inventory.splice(i, 1);
-		}
 	};
 
 	updateCooldowns() {
@@ -220,7 +126,7 @@ class Game {
 				this.openStep(this.battle.enemy.success);
 			};
 			document.getElementById("fight-options").appendChild(elOption);
-		} else for (let item of GAME.inventory) {
+		} else for (let item of GAME.inventory.items) {
 			if (typeof item.actions === "undefined" || item.actions === null) continue;
 			for (let action of item.actions) {
 				let energyCost = (typeof action.energy !== "undefined" && action.energy !== null) ?	action.energy : 0;
