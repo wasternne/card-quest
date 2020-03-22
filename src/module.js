@@ -23,7 +23,7 @@ const MODULE = {
 				},
 				"bad": {
 					text: "Окай. Ты не смог, -1 к здоровью",
-					script: "Game.state.health --;",
+					script: "GAME.state.health --;",
 					options: {
 						"finish": {
 							text: "Finish"
@@ -241,7 +241,7 @@ const MODULE = {
 			steps: {
 				"start": {
 					text: "Ты познакомился с хорошей девушкой.",
-					script: "Game.relations['girl-1'] = 0;",
+					script: "GAME.relations['girl-1'] = 0;",
 					options: {
 						"ok": {
 							text: "Ну круто, чо."
@@ -252,7 +252,7 @@ const MODULE = {
 		},
 		{
 			title: "Подруга №1 - завязка",
-			requirement: "Game.relations['girl-1'] == 0",
+			requirement: "GAME.relations['girl-1'] == 0",
 			cooldowns: {
 				"girlfriends": 3,
 				"girlfriend-1": 5
@@ -260,7 +260,7 @@ const MODULE = {
 			steps: {
 				"start": {
 					text: "Вы с хорошей девушкой заинтересовались друг другом.",
-					script: "Game.relations['girl-1'] = 1;",
+					script: "GAME.relations['girl-1'] = 1;",
 					options: {
 						"ok": {
 							text: "Ух ты!"
@@ -271,7 +271,7 @@ const MODULE = {
 		},
 		{
 			title: "Подруга №1 - кульминация",
-			requirement: "Game.relations['girl-1'] == 1",
+			requirement: "GAME.relations['girl-1'] == 1",
 			cooldowns: {
 				"girlfriends": 3,
 				"girlfriend-1": 5
@@ -279,7 +279,7 @@ const MODULE = {
 			steps: {
 				"start": {
 					text: "Вы с хорошей девушкой попали в приключение!",
-					script: "Game.relations['girl-1'] = 2;",
+					script: "GAME.relations['girl-1'] = 2;",
 					options: {
 						"ok": {
 							text: "Ой."
@@ -290,7 +290,7 @@ const MODULE = {
 		},
 		{
 			title: "Подруга №1 - развязка",
-			requirement: "Game.relations['girl-1'] == 2",
+			requirement: "GAME.relations['girl-1'] == 2",
 			cooldowns: {
 				"girlfriends": 3,
 				"girlfriend-1": 5
@@ -298,7 +298,7 @@ const MODULE = {
 			steps: {
 				"start": {
 					text: "Вы с хорошей девушкой разгребаете последствия приключения.",
-					script: "Game.relations['girl-1'] = 3;",
+					script: "GAME.relations['girl-1'] = 3;",
 					options: {
 						"ok": {
 							text: "Уф."
@@ -309,7 +309,7 @@ const MODULE = {
 		},
 		{
 			title: "Подруга №1 - эпилог",
-			requirement: "Game.relations['girl-1'] == 3",
+			requirement: "GAME.relations['girl-1'] == 3",
 			cooldowns: {
 				"girlfriends": 3,
 				"girlfriend-1": 5
@@ -317,7 +317,7 @@ const MODULE = {
 			steps: {
 				"start": {
 					text: "У вас с хорошей девушкой ничего не было. И не будет.",
-					script: "Game.relations['girl-1'] = 4;",
+					script: "GAME.relations['girl-1'] = 4;",
 					options: {
 						"ok": {
 							text: "От печаль же."
@@ -335,7 +335,7 @@ const MODULE = {
 			steps: {
 				"start": {
 					text: "Ты познакомился с плохой девушкой.",
-					script: "Game.relations['girl-2'] = 0;",
+					script: "GAME.relations['girl-2'] = 0;",
 					options: {
 						"ok": {
 							text: "Ну круто, чо."
@@ -346,7 +346,7 @@ const MODULE = {
 		},
 		{
 			title: "Подруга №2 - завязка",
-			requirement: "Game.relations['girl-2'] == 0",
+			requirement: "GAME.relations['girl-2'] == 0",
 			cooldowns: {
 				"girlfriends": 3,
 				"girlfriend-2": 5
@@ -354,7 +354,7 @@ const MODULE = {
 			steps: {
 				"start": {
 					text: "Вы с плохой девушкой заинтересовались друг другом.",
-					script: "Game.relations['girl-2'] = 1;",
+					script: "GAME.relations['girl-2'] = 1;",
 					options: {
 						"ok": {
 							text: "Ух ты!"
@@ -365,7 +365,7 @@ const MODULE = {
 		},
 		{
 			title: "Подруга №2 - кульминация",
-			requirement: "Game.relations['girl-2'] == 1",
+			requirement: "GAME.relations['girl-2'] == 1",
 			cooldowns: {
 				"girlfriends": 3,
 				"girlfriend-2": 5
@@ -373,7 +373,7 @@ const MODULE = {
 			steps: {
 				"start": {
 					text: "Вы с плохой девушкой попали в приключение!",
-					script: "Game.relations['girl-2'] = 2;",
+					script: "GAME.relations['girl-2'] = 2;",
 					options: {
 						"ok": {
 							text: "Ой."
@@ -384,7 +384,7 @@ const MODULE = {
 		},
 		{
 			title: "Подруга №2 - развязка",
-			requirement: "Game.relations['girl-2'] == 2",
+			requirement: "GAME.relations['girl-2'] == 2",
 			cooldowns: {
 				"girlfriends": 3,
 				"girlfriend-2": 5
@@ -392,7 +392,7 @@ const MODULE = {
 			steps: {
 				"start": {
 					text: "Вы с плохой девушкой разгребаете последствия приключения.",
-					script: "Game.relations['girl-2'] = 3;",
+					script: "GAME.relations['girl-2'] = 3;",
 					options: {
 						"ok": {
 							text: "Уф."
@@ -403,7 +403,7 @@ const MODULE = {
 		},
 		{
 			title: "Подруга №2 - эпилог",
-			requirement: "Game.relations['girl-2'] == 3",
+			requirement: "GAME.relations['girl-2'] == 3",
 			cooldowns: {
 				"girlfriends": 3,
 				"girlfriend-2": 5
@@ -411,7 +411,7 @@ const MODULE = {
 			steps: {
 				"start": {
 					text: "У вас с плохой девушкой ничего не было. И не будет.",
-					script: "Game.relations['girl-2'] = 4;",
+					script: "GAME.relations['girl-2'] = 4;",
 					options: {
 						"ok": {
 							text: "От печаль же."
@@ -429,7 +429,7 @@ const MODULE = {
 			steps: {
 				"start": {
 					text: "Ты познакомился со странной девушкой.",
-					script: "Game.relations['girl-3'] = 0;",
+					script: "GAME.relations['girl-3'] = 0;",
 					options: {
 						"ok": {
 							text: "Ну круто, чо."
@@ -440,7 +440,7 @@ const MODULE = {
 		},
 		{
 			title: "Подруга №3 - завязка",
-			requirement: "Game.relations['girl-3'] == 0",
+			requirement: "GAME.relations['girl-3'] == 0",
 			cooldowns: {
 				"girlfriends": 3,
 				"girlfriend-3": 5
@@ -448,7 +448,7 @@ const MODULE = {
 			steps: {
 				"start": {
 					text: "Вы со странной девушкой заинтересовались друг другом.",
-					script: "Game.relations['girl-3'] = 1;",
+					script: "GAME.relations['girl-3'] = 1;",
 					options: {
 						"ok": {
 							text: "Ух ты!"
@@ -459,7 +459,7 @@ const MODULE = {
 		},
 		{
 			title: "Подруга №3 - кульминация",
-			requirement: "Game.relations['girl-3'] == 1",
+			requirement: "GAME.relations['girl-3'] == 1",
 			cooldowns: {
 				"girlfriends": 3,
 				"girlfriend-3": 5
@@ -467,7 +467,7 @@ const MODULE = {
 			steps: {
 				"start": {
 					text: "Вы со странной девушкой попали в приключение!",
-					script: "Game.relations['girl-3'] = 2;",
+					script: "GAME.relations['girl-3'] = 2;",
 					options: {
 						"ok": {
 							text: "Ой."
@@ -478,7 +478,7 @@ const MODULE = {
 		},
 		{
 			title: "Подруга №3 - развязка",
-			requirement: "Game.relations['girl-3'] == 2",
+			requirement: "GAME.relations['girl-3'] == 2",
 			cooldowns: {
 				"girlfriends": 3,
 				"girlfriend-3": 5
@@ -486,7 +486,7 @@ const MODULE = {
 			steps: {
 				"start": {
 					text: "Вы со странной девушкой разгребаете последствия приключения.",
-					script: "Game.relations['girl-3'] = 3;",
+					script: "GAME.relations['girl-3'] = 3;",
 					options: {
 						"ok": {
 							text: "Уф."
@@ -497,7 +497,7 @@ const MODULE = {
 		},
 		{
 			title: "Подруга №3 - эпилог",
-			requirement: "Game.relations['girl-3'] == 3",
+			requirement: "GAME.relations['girl-3'] == 3",
 			cooldowns: {
 				"girlfriends": 3,
 				"girlfriend-3": 5
@@ -505,7 +505,7 @@ const MODULE = {
 			steps: {
 				"start": {
 					text: "У вас со странной девушкой ничего не было. И не будет.",
-					script: "Game.relations['girl-3'] = 4;",
+					script: "GAME.relations['girl-3'] = 4;",
 					options: {
 						"ok": {
 							text: "От печаль же."
@@ -523,7 +523,7 @@ const MODULE = {
 			steps: {
 				"start": {
 					text: "Ты познакомился с хорошим парнем.",
-					script: "Game.relations['enemy-1'] = 0;",
+					script: "GAME.relations['enemy-1'] = 0;",
 					options: {
 						"ok": {
 							text: "И чо."
@@ -534,7 +534,7 @@ const MODULE = {
 		},
 		{
 			title: "Враг №1 - завязка",
-			requirement: "Game.relations['enemy-1'] == 0",
+			requirement: "GAME.relations['enemy-1'] == 0",
 			cooldowns: {
 				"enemies": 2,
 				"enemy-1": 3
@@ -542,7 +542,7 @@ const MODULE = {
 			steps: {
 				"start": {
 					text: "Хороший парень нагадил тебе в тапки.",
-					script: "Game.relations['enemy-1'] = -1;",
+					script: "GAME.relations['enemy-1'] = -1;",
 					options: {
 						"ok": {
 							text: "Вот гад!"
@@ -553,7 +553,7 @@ const MODULE = {
 		},
 		{
 			title: "Враг №1 - кульминация",
-			requirement: "Game.relations['enemy-1'] == -1",
+			requirement: "GAME.relations['enemy-1'] == -1",
 			cooldowns: {
 				"enemies": 2,
 				"enemy-1": 3
@@ -561,7 +561,7 @@ const MODULE = {
 			steps: {
 				"start": {
 					text: "Вы с хорошим парнем сражаетесь!",
-					script: "Game.relations['enemy-1'] = -2;",
+					script: "GAME.relations['enemy-1'] = -2;",
 					options: {
 						"ok": {
 							text: "На тебе!"
@@ -572,7 +572,7 @@ const MODULE = {
 		},
 		{
 			title: "Враг №1 - развязка",
-			requirement: "Game.relations['enemy-1'] == -2",
+			requirement: "GAME.relations['enemy-1'] == -2",
 			cooldowns: {
 				"enemies": 2,
 				"enemy-1": 3
@@ -580,7 +580,7 @@ const MODULE = {
 			steps: {
 				"start": {
 					text: "Хороший парень пытается отомстить.",
-					script: "Game.relations['enemy-1'] = -3;",
+					script: "GAME.relations['enemy-1'] = -3;",
 					options: {
 						"ok": {
 							text: "Ему же хуже."
@@ -591,7 +591,7 @@ const MODULE = {
 		},
 		{
 			title: "Враг №1 - эпилог",
-			requirement: "Game.relations['enemy-1'] == -3",
+			requirement: "GAME.relations['enemy-1'] == -3",
 			cooldowns: {
 				"enemies": 2,
 				"enemy-1": 3
@@ -599,7 +599,7 @@ const MODULE = {
 			steps: {
 				"start": {
 					text: "Ты с ностальгией вспоминаешь хорошего парня и как ты его проучил.",
-					script: "Game.relations['enemy-1'] = -4;",
+					script: "GAME.relations['enemy-1'] = -4;",
 					options: {
 						"ok": {
 							text: "Ололо."
@@ -617,7 +617,7 @@ const MODULE = {
 			steps: {
 				"start": {
 					text: "Ты познакомился с плохим парнем.",
-					script: "Game.relations['enemy-2'] = 0;",
+					script: "GAME.relations['enemy-2'] = 0;",
 					options: {
 						"ok": {
 							text: "И чо."
@@ -628,7 +628,7 @@ const MODULE = {
 		},
 		{
 			title: "Враг №2 - завязка",
-			requirement: "Game.relations['enemy-2'] == 0",
+			requirement: "GAME.relations['enemy-2'] == 0",
 			cooldowns: {
 				"enemies": 2,
 				"enemy-2": 3
@@ -636,7 +636,7 @@ const MODULE = {
 			steps: {
 				"start": {
 					text: "Плохой парень нагадил тебе в тапки.",
-					script: "Game.relations['enemy-2'] = -1;",
+					script: "GAME.relations['enemy-2'] = -1;",
 					options: {
 						"ok": {
 							text: "Вот гад!"
@@ -647,7 +647,7 @@ const MODULE = {
 		},
 		{
 			title: "Враг №2 - кульминация",
-			requirement: "Game.relations['enemy-2'] == -1",
+			requirement: "GAME.relations['enemy-2'] == -1",
 			cooldowns: {
 				"enemies": 2,
 				"enemy-2": 3
@@ -655,7 +655,7 @@ const MODULE = {
 			steps: {
 				"start": {
 					text: "Вы с плохим парнем сражаетесь!",
-					script: "Game.relations['enemy-2'] = -2;",
+					script: "GAME.relations['enemy-2'] = -2;",
 					options: {
 						"ok": {
 							text: "На тебе!"
@@ -666,7 +666,7 @@ const MODULE = {
 		},
 		{
 			title: "Враг №2 - развязка",
-			requirement: "Game.relations['enemy-2'] == -2",
+			requirement: "GAME.relations['enemy-2'] == -2",
 			cooldowns: {
 				"enemies": 2,
 				"enemy-2": 3
@@ -674,7 +674,7 @@ const MODULE = {
 			steps: {
 				"start": {
 					text: "Плохой парень пытается отомстить.",
-					script: "Game.relations['enemy-2'] = -3;",
+					script: "GAME.relations['enemy-2'] = -3;",
 					options: {
 						"ok": {
 							text: "Ему же хуже."
@@ -685,7 +685,7 @@ const MODULE = {
 		},
 		{
 			title: "Враг №2 - эпилог",
-			requirement: "Game.relations['enemy-2'] == -3",
+			requirement: "GAME.relations['enemy-2'] == -3",
 			cooldowns: {
 				"enemies": 2,
 				"enemy-2": 3
@@ -693,7 +693,7 @@ const MODULE = {
 			steps: {
 				"start": {
 					text: "Ты с ностальгией вспоминаешь плохого парня и как ты его проучил.",
-					script: "Game.relations['enemy-2'] = -4;",
+					script: "GAME.relations['enemy-2'] = -4;",
 					options: {
 						"ok": {
 							text: "Ололо."
@@ -711,7 +711,7 @@ const MODULE = {
 			steps: {
 				"start": {
 					text: "Ты познакомился со странным парнем.",
-					script: "Game.relations['enemy-3'] = 0;",
+					script: "GAME.relations['enemy-3'] = 0;",
 					options: {
 						"ok": {
 							text: "И чо."
@@ -722,7 +722,7 @@ const MODULE = {
 		},
 		{
 			title: "Враг №3 - завязка",
-			requirement: "Game.relations['enemy-3'] == 0",
+			requirement: "GAME.relations['enemy-3'] == 0",
 			cooldowns: {
 				"enemies": 2,
 				"enemy-3": 3
@@ -730,7 +730,7 @@ const MODULE = {
 			steps: {
 				"start": {
 					text: "Странный парень нагадил тебе в тапки.",
-					script: "Game.relations['enemy-3'] = -1;",
+					script: "GAME.relations['enemy-3'] = -1;",
 					options: {
 						"ok": {
 							text: "Вот гад!"
@@ -741,7 +741,7 @@ const MODULE = {
 		},
 		{
 			title: "Враг №3 - кульминация",
-			requirement: "Game.relations['enemy-3'] == -1",
+			requirement: "GAME.relations['enemy-3'] == -1",
 			cooldowns: {
 				"enemies": 2,
 				"enemy-3": 3
@@ -749,7 +749,7 @@ const MODULE = {
 			steps: {
 				"start": {
 					text: "Вы со странным парнем сражаетесь!",
-					script: "Game.relations['enemy-3'] = -2;",
+					script: "GAME.relations['enemy-3'] = -2;",
 					options: {
 						"ok": {
 							text: "На тебе!"
@@ -760,7 +760,7 @@ const MODULE = {
 		},
 		{
 			title: "Враг №3 - развязка",
-			requirement: "Game.relations['enemy-3'] == -2",
+			requirement: "GAME.relations['enemy-3'] == -2",
 			cooldowns: {
 				"enemies": 2,
 				"enemy-3": 3
@@ -768,7 +768,7 @@ const MODULE = {
 			steps: {
 				"start": {
 					text: "Странный парень пытается отомстить.",
-					script: "Game.relations['enemy-3'] = -3;",
+					script: "GAME.relations['enemy-3'] = -3;",
 					options: {
 						"ok": {
 							text: "Ему же хуже."
@@ -779,7 +779,7 @@ const MODULE = {
 		},
 		{
 			title: "Враг №3 - эпилог",
-			requirement: "Game.relations['enemy-3'] == -3",
+			requirement: "GAME.relations['enemy-3'] == -3",
 			cooldowns: {
 				"enemies": 2,
 				"enemy-3": 3
@@ -787,7 +787,7 @@ const MODULE = {
 			steps: {
 				"start": {
 					text: "Ты с ностальгией вспоминаешь странного парня и как ты его проучил.",
-					script: "Game.relations['enemy-3'] = -4;",
+					script: "GAME.relations['enemy-3'] = -4;",
 					options: {
 						"ok": {
 							text: "Ололо."
@@ -805,7 +805,7 @@ const MODULE = {
 			steps: {
 				"start": {
 					text: "Ты познакомился с хорошим человеком.",
-					script: "Game.relations['friend-1'] = 0;",
+					script: "GAME.relations['friend-1'] = 0;",
 					options: {
 						"ok": {
 							text: "И чо."
@@ -816,7 +816,7 @@ const MODULE = {
 		},
 		{
 			title: "Друг №1 - завязка",
-			requirement: "Game.relations['friend-1'] == 0",
+			requirement: "GAME.relations['friend-1'] == 0",
 			cooldowns: {
 				"friends": 2,
 				"friend-1": 3
@@ -824,7 +824,7 @@ const MODULE = {
 			steps: {
 				"start": {
 					text: "Хороший человек предложил тебе интересную идею.",
-					script: "Game.relations['friend-1'] = 1;",
+					script: "GAME.relations['friend-1'] = 1;",
 					options: {
 						"ok": {
 							text: "Что-то здесь не так."
@@ -835,7 +835,7 @@ const MODULE = {
 		},
 		{
 			title: "Друг №1 - кульминация",
-			requirement: "Game.relations['friend-1'] == 1",
+			requirement: "GAME.relations['friend-1'] == 1",
 			cooldowns: {
 				"friends": 2,
 				"friend-1": 3
@@ -843,7 +843,7 @@ const MODULE = {
 			steps: {
 				"start": {
 					text: "Вы с хорошим человеком крепко влипли!",
-					script: "Game.relations['friend-1'] = 2;",
+					script: "GAME.relations['friend-1'] = 2;",
 					options: {
 						"ok": {
 							text: "Так и знал."
@@ -854,7 +854,7 @@ const MODULE = {
 		},
 		{
 			title: "Друг №1 - развязка",
-			requirement: "Game.relations['friend-1'] == 2",
+			requirement: "GAME.relations['friend-1'] == 2",
 			cooldowns: {
 				"friends": 2,
 				"friend-1": 3
@@ -862,7 +862,7 @@ const MODULE = {
 			steps: {
 				"start": {
 					text: "Вы с хорошим человеком разгребаете последствия.",
-					script: "Game.relations['friend-1'] = 3;",
+					script: "GAME.relations['friend-1'] = 3;",
 					options: {
 						"ok": {
 							text: "Зря связался с этим придурком."
@@ -873,7 +873,7 @@ const MODULE = {
 		},
 		{
 			title: "Друг №1 - эпилог",
-			requirement: "Game.relations['friend-1'] == 3",
+			requirement: "GAME.relations['friend-1'] == 3",
 			cooldowns: {
 				"friends": 2,
 				"friend-1": 3
@@ -881,7 +881,7 @@ const MODULE = {
 			steps: {
 				"start": {
 					text: "Вы с хорошим человеком предаетесь пьянству и ностальгируете по былым временам.",
-					script: "Game.relations['friend-1'] = 4;",
+					script: "GAME.relations['friend-1'] = 4;",
 					options: {
 						"ok": {
 							text: "Не вопрос."
@@ -899,7 +899,7 @@ const MODULE = {
 			steps: {
 				"start": {
 					text: "Ты познакомился с плохим человеком.",
-					script: "Game.relations['friend-2'] = 0;",
+					script: "GAME.relations['friend-2'] = 0;",
 					options: {
 						"ok": {
 							text: "И чо."
@@ -910,7 +910,7 @@ const MODULE = {
 		},
 		{
 			title: "Друг №2 - завязка",
-			requirement: "Game.relations['friend-2'] == 0",
+			requirement: "GAME.relations['friend-2'] == 0",
 			cooldowns: {
 				"friends": 2,
 				"friend-2": 3
@@ -918,7 +918,7 @@ const MODULE = {
 			steps: {
 				"start": {
 					text: "Плохой человек предложил тебе интересную идею.",
-					script: "Game.relations['friend-2'] = 1;",
+					script: "GAME.relations['friend-2'] = 1;",
 					options: {
 						"ok": {
 							text: "Что-то здесь не так."
@@ -929,7 +929,7 @@ const MODULE = {
 		},
 		{
 			title: "Друг №2 - кульминация",
-			requirement: "Game.relations['friend-2'] == 1",
+			requirement: "GAME.relations['friend-2'] == 1",
 			cooldowns: {
 				"friends": 2,
 				"friend-2": 3
@@ -937,7 +937,7 @@ const MODULE = {
 			steps: {
 				"start": {
 					text: "Вы с плохим человеком крепко влипли!",
-					script: "Game.relations['friend-2'] = 2;",
+					script: "GAME.relations['friend-2'] = 2;",
 					options: {
 						"ok": {
 							text: "Так и знал."
@@ -948,7 +948,7 @@ const MODULE = {
 		},
 		{
 			title: "Друг №2 - развязка",
-			requirement: "Game.relations['friend-2'] == 2",
+			requirement: "GAME.relations['friend-2'] == 2",
 			cooldowns: {
 				"friends": 2,
 				"friend-2": 3
@@ -956,7 +956,7 @@ const MODULE = {
 			steps: {
 				"start": {
 					text: "Вы с плохим человеком разгребаете последствия.",
-					script: "Game.relations['friend-2'] = 3;",
+					script: "GAME.relations['friend-2'] = 3;",
 					options: {
 						"ok": {
 							text: "Зря связался с этим придурком."
@@ -967,7 +967,7 @@ const MODULE = {
 		},
 		{
 			title: "Друг №2 - эпилог",
-			requirement: "Game.relations['friend-2'] == 3",
+			requirement: "GAME.relations['friend-2'] == 3",
 			cooldowns: {
 				"friends": 2,
 				"friend-2": 3
@@ -975,7 +975,7 @@ const MODULE = {
 			steps: {
 				"start": {
 					text: "Вы с плохим человеком предаетесь пьянству и ностальгируете по былым временам.",
-					script: "Game.relations['friend-2'] = 4;",
+					script: "GAME.relations['friend-2'] = 4;",
 					options: {
 						"ok": {
 							text: "Не вопрос."
@@ -993,7 +993,7 @@ const MODULE = {
 			steps: {
 				"start": {
 					text: "Ты познакомился со странным человеком.",
-					script: "Game.relations['friend-3'] = 0;",
+					script: "GAME.relations['friend-3'] = 0;",
 					options: {
 						"ok": {
 							text: "И чо."
@@ -1004,7 +1004,7 @@ const MODULE = {
 		},
 		{
 			title: "Друг №3 - завязка",
-			requirement: "Game.relations['friend-3'] == 0",
+			requirement: "GAME.relations['friend-3'] == 0",
 			cooldowns: {
 				"friends": 2,
 				"friend-3": 3
@@ -1012,7 +1012,7 @@ const MODULE = {
 			steps: {
 				"start": {
 					text: "Странный человек предложил тебе интересную идею.",
-					script: "Game.relations['friend-3'] = 1;",
+					script: "GAME.relations['friend-3'] = 1;",
 					options: {
 						"ok": {
 							text: "Что-то здесь не так."
@@ -1023,7 +1023,7 @@ const MODULE = {
 		},
 		{
 			title: "Друг №3 - кульминация",
-			requirement: "Game.relations['friend-3'] == 1",
+			requirement: "GAME.relations['friend-3'] == 1",
 			cooldowns: {
 				"friends": 2,
 				"friend-3": 3
@@ -1031,7 +1031,7 @@ const MODULE = {
 			steps: {
 				"start": {
 					text: "Вы со странным человеком крепко влипли!",
-					script: "Game.relations['friend-3'] = 2;",
+					script: "GAME.relations['friend-3'] = 2;",
 					options: {
 						"ok": {
 							text: "Так и знал."
@@ -1042,7 +1042,7 @@ const MODULE = {
 		},
 		{
 			title: "Друг №3 - развязка",
-			requirement: "Game.relations['friend-3'] == 2",
+			requirement: "GAME.relations['friend-3'] == 2",
 			cooldowns: {
 				"friends": 2,
 				"friend-3": 3
@@ -1050,7 +1050,7 @@ const MODULE = {
 			steps: {
 				"start": {
 					text: "Вы со странным человеком разгребаете последствия.",
-					script: "Game.relations['friend-3'] = 3;",
+					script: "GAME.relations['friend-3'] = 3;",
 					options: {
 						"ok": {
 							text: "Зря связался с этим придурком."
@@ -1061,7 +1061,7 @@ const MODULE = {
 		},
 		{
 			title: "Друг №3 - эпилог",
-			requirement: "Game.relations['friend-3'] == 3",
+			requirement: "GAME.relations['friend-3'] == 3",
 			cooldowns: {
 				"friends": 2,
 				"friend-3": 3
@@ -1069,7 +1069,7 @@ const MODULE = {
 			steps: {
 				"start": {
 					text: "Вы со странным человеком предаетесь пьянству и ностальгируете по былым временам.",
-					script: "Game.relations['friend-3'] = 4;",
+					script: "GAME.relations['friend-3'] = 4;",
 					options: {
 						"ok": {
 							text: "Не вопрос."
@@ -1086,7 +1086,7 @@ const MODULE = {
 			steps: {
 				"start": {
 					text: "Ты нашел амулет. Амулет говорит с тобой человеческим голосом!",
-					script: "Game.relations['teacher'] = 0;",
+					script: "GAME.relations['teacher'] = 0;",
 					options: {
 						"ok": {
 							text: "И чо."
@@ -1097,14 +1097,14 @@ const MODULE = {
 		},
 		{
 			title: "Наставник - завязка",
-			requirement: "Game.relations['teacher'] == 0",
+			requirement: "GAME.relations['teacher'] == 0",
 			cooldowns: {
 				"teacher": 3,
 			},
 			steps: {
 				"start": {
 					text: "Оказывается, в амулете заточен дух, и он готов учить тебя.",
-					script: "Game.relations['teacher'] = 1;",
+					script: "GAME.relations['teacher'] = 1;",
 					options: {
 						"ok": {
 							text: "Что-то здесь не так."
@@ -1115,14 +1115,14 @@ const MODULE = {
 		},
 		{
 			title: "Наставник - кульминация",
-			requirement: "Game.relations['teacher'] == 1",
+			requirement: "GAME.relations['teacher'] == 1",
 			cooldowns: {
 				"teacher": 3,
 			},
 			steps: {
 				"start": {
 					text: "Дух из амулета помогает тебе в бою, но тратит всю энергию и засыпает.",
-					script: "Game.relations['teacher'] = 2;",
+					script: "GAME.relations['teacher'] = 2;",
 					options: {
 						"ok": {
 							text: "Опять?! Я это уже читал."
@@ -1133,14 +1133,14 @@ const MODULE = {
 		},
 		{
 			title: "Наставник - развязка",
-			requirement: "Game.relations['teacher'] == 2",
+			requirement: "GAME.relations['teacher'] == 2",
 			cooldowns: {
 				"teacher": 3,
 			},
 			steps: {
 				"start": {
 					text: "Ты находишь способ пробудить дух наставника и дать ему новое тело.",
-					script: "Game.relations['teacher'] = 3;",
+					script: "GAME.relations['teacher'] = 3;",
 					options: {
 						"ok": {
 							text: "Я сделяль."
@@ -1151,14 +1151,14 @@ const MODULE = {
 		},
 		{
 			title: "Наставник - завязка",
-			requirement: "Game.relations['teacher'] == 3",
+			requirement: "GAME.relations['teacher'] == 3",
 			cooldowns: {
 				"teacher": 3,
 			},
 			steps: {
 				"start": {
 					text: "Вы с наставником упиваетесь в доску.",
-					script: "Game.relations['teacher'] = 4;",
+					script: "GAME.relations['teacher'] = 4;",
 					options: {
 						"ok": {
 							text: "Ага."
@@ -2043,7 +2043,7 @@ const MODULE = {
 						},
 						"leave": {
 							text: "Искать способ выбраться отсюда.",
-							script: "Game.state.satiation --;",
+							script: "GAME.state.satiation --;",
 							// TODO Add skill check: orientation in wilds. And add skill check UI.
 							check: "Math.random() > 0.5",
 							success: "finish",
@@ -2053,7 +2053,7 @@ const MODULE = {
 				},
 				"still swamp": {
 					text: "Спустя долгое время ты выбираешься на еще одну тропинку... Или ту же самую?..",
-					script: "Game.state.satiation --;",
+					script: "GAME.state.satiation --;",
 					options: {
 						"leave": {
 							text: "Идти по тропе",
