@@ -126,7 +126,10 @@ class Game {
 				this.openStep(this.battle.enemy.success);
 			};
 			document.getElementById("fight-options").appendChild(elOption);
-		} else for (let item of GAME.inventory.items) {
+		} else for (let itemId in GAME.inventory.items) {
+			if (!GAME.inventory.items.hasOwnProperty(itemId)) continue;
+			const item = LIBRARY.items[itemId];
+			if (typeof item === "undefined" || item === null) throw "Item not found: " + itemId;
 			if (typeof item.actions === "undefined" || item.actions === null) continue;
 			for (let action of item.actions) {
 				let energyCost = (typeof action.energy !== "undefined" && action.energy !== null) ?	action.energy : 0;
@@ -152,7 +155,7 @@ class Game {
 				if (typeof action.consume !== "undefined" && action.consume !== null && action.consume) {
 					let elOptionCount = document.createElement("div");
 					elOptionCount.className = "fight-option-cost";
-					elOptionCount.textContent = item.count;
+					elOptionCount.textContent = GAME.inventory.items[itemId];
 					elOption.appendChild(elOptionCount);
 				}
 

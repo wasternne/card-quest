@@ -1,6 +1,8 @@
 class Library {
 	constructor(data) {
 		this.cards = data.cards.map(card => new Card(card));
+		this.items = {};
+		data.items.forEach(item => this.items[item.id] = item);
 	}
 
 	deck() {

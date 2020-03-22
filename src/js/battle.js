@@ -36,7 +36,7 @@ class Battle {
 		}
 
 		if (typeof playerAction.consume !== "undefined" && playerAction.consume !== null && playerAction.consume) {
-			GAME.inventory.removeItem(item, 1);
+			GAME.inventory.removeItem(item.id, 1);
 		}
 
 		let description = "";
