@@ -2000,6 +2000,92 @@ const MODULE = {
 					}
 				},*/
 		{
+			title: "Бродячий торговец",
+			cooldowns: {
+				"npc": 2
+			},
+			steps: [
+				{
+					id: "start",
+					text: "По дороге навстречу тебе пара яков тащит повозку торговца. Идущий рядом владелец окликает тебя, предлагая взглянуть на товар.",
+					options: [
+						{
+							id: "pill",
+							text: "Пилюля (1з)",
+							requirement: "GAME.inventory.count('pill-berserk') < 1",
+							check: "GAME.tryBuy('pill-berserk', 1);",
+							success: "bought",
+							failure: "not-enough"
+						},
+						{
+							id: "spell",
+							text: "Огненный Дождь (3з)",
+							requirement: "GAME.inventory.count('heavenly-fire') < 1",
+							check: "GAME.tryBuy('heavenly-fire', 3);",
+							success: "bought",
+							failure: "not-enough"
+						},
+						{
+							id: "quit",
+							text: "Вежливо отказаться"
+						}
+					]
+				},
+				{
+					id: "bought",
+					text: "Что-нибудь еще?..",
+					options: [
+						{
+							id: "pill",
+							text: "Пилюля (1з)",
+							requirement: "GAME.inventory.count('pill-berserk') < 1",
+							check: "GAME.tryBuy('pill-berserk', 1);",
+							success: "bought",
+							failure: "not-enough"
+						},
+						{
+							id: "spell",
+							text: "Огненный Дождь (3з)",
+							requirement: "GAME.inventory.count('heavenly-fire') < 1",
+							check: "GAME.tryBuy('heavenly-fire', 3);",
+							success: "bought",
+							failure: "not-enough"
+						},
+						{
+							id: "quit",
+							text: "Вежливо отказаться"
+						}
+					]
+				},
+				{
+					id: "not-enough",
+					text: "Но у тебя не хватает денег! Что-нибудь другое, возможно?",
+					options: [
+						{
+							id: "pill",
+							text: "Пилюля (1з)",
+							requirement: "GAME.inventory.count('pill-berserk') < 1",
+							check: "GAME.tryBuy('pill-berserk', 1);",
+							success: "bought",
+							failure: "not-enough"
+						},
+						{
+							id: "spell",
+							text: "Огненный Дождь (3з)",
+							requirement: "GAME.inventory.count('heavenly-fire') < 1",
+							check: "GAME.tryBuy('heavenly-fire', 3);",
+							success: "bought",
+							failure: "not-enough"
+						},
+						{
+							id: "quit",
+							text: "Вежливо отказаться"
+						}
+					]
+				}
+			]
+		},
+		{
 			// TODO Change the name.
 			title: "Топи",
 			cooldowns: {

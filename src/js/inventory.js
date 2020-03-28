@@ -1,10 +1,7 @@
 class Inventory {
 	constructor() {
 		this.items = {
-			"monster-core-4": 1,
-			"sword-1": 1,
-			"heavenly-fire": 1,
-			"pill-berserk": 3
+			"sword-1": 1
 		};
 	}
 
@@ -22,4 +19,9 @@ class Inventory {
 			delete this.items[itemId];
 		}
 	};
+
+	add(itemId, count = 1) {
+		let c = this.count(itemId);
+		this.items[itemId] = c + count;
+	}
 }

@@ -5,7 +5,7 @@ class Game {
 			health: { max: 10, level: 10 },
 			energy: { max: 10, level: 10 },
 			satiation: { max: 10, level: 10 },
-			money: 0,
+			money: 5,
 			karma: 0,
 			fame: 0
 		};
@@ -131,5 +131,14 @@ class Game {
 		const cd = this.cooldowns.actions[actionId];
 		if (typeof cd === "undefined" || cd === null) return 0;
 		return cd > 0 ? cd : 0;
+	}
+
+	tryBuy(itemId, cost) {
+		if (this.state.money >= cost) {
+			this.state.money -= cost;
+			this.inventory.add(itemId, 1);
+			return true;
+		}
+		return false;
 	}
 }
