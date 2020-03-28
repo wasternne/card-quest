@@ -48,8 +48,17 @@
             background-image: url("https://i.pinimg.com/originals/33/38/80/333880c4aa601d988b2f556a2f621baa.jpg");
         }
 
+        #card-container {
+            flex: 1 1 auto;
+            align-self: center;
+
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+
         #card, #fight {
-            flex: 1 0 auto;
+            flex: 1 1 auto;
             align-self: center;
 
             display: flex;
@@ -83,6 +92,7 @@
 
             max-width: 360px;
             max-height: 480px; /* TODO Same restrictions as those of the card itself - fix it. */
+            min-width: 240px; /* TODO Remake all of this. Card should grow as much as possible, but not more than needed to show the full img. */
             background-color: #999;
             margin: 0 4px;
             border-radius: 4px;
@@ -211,6 +221,29 @@
             color: #dd0000;
             text-shadow: 0px 0px 12px black;
         }
+
+        #header-bar {
+            flex: 0 0 auto;
+            display: flex;
+            flex-direction: row;
+            border-bottom: 1px solid #444;
+            background-color: #333;
+            box-shadow: 0 0 4px 0px #000000aa;
+        }
+
+        .header-button {
+            border: 1px solid #222;
+            margin: 2px;
+            padding: 2px 4px;
+            border-radius: 6px;
+            background-color: #333;
+            min-height: 24px;
+            box-shadow: 0 0 4px 0px #0000005e;
+
+            display: flex;
+            flex-direction: row;
+            align-items: center;
+        }
     </style>
 </head>
 <body>
@@ -228,11 +261,17 @@
         </div>
     </div>
     <div class="screen" id="screen-peace">
-        <div id="card">
-            <div id="card-title"></div>
-            <div id="card-img"></div>
-            <div id="card-text"></div>
-            <div id="card-options"></div>
+        <div id="header-bar">
+            <div id="inventory-button" class="header-button">Inventory</div>
+            <div id="menu-button" class="header-button">Menu</div>
+        </div>
+        <div id="card-container">
+            <div id="card">
+                <div id="card-title"></div>
+                <div id="card-img"></div>
+                <div id="card-text"></div>
+                <div id="card-options"></div>
+            </div>
         </div>
     </div>
     <div id="character-bar">
