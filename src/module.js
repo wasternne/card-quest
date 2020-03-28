@@ -2253,6 +2253,7 @@ const MODULE = {
 		{
 			id: "sword-1",
 			name: "wooden sword",
+			description: "Простейщий тренировочный меч, сделанный из ствола молодого клена.",
 			actions: [
 				{
 					id: "feint",
@@ -2279,11 +2280,12 @@ const MODULE = {
 		{
 			id: "heavenly-fire",
 			name: "Heavenly Fire",
+			description: "Заклинание, призывающее град из метеоров, испепеляющий все вокруг в радиусе многих ли.",
 			actions: [
 				{
 					id: "heavenly-fire-action",
 					attack: true,
-					name: "Огненный Дождь (заклинание)",
+					name: "Огненный Дождь",
 					energy: 3,
 					attackText: "Мысленно ты взываешь к Небесам о помощи...",
 					successText: "Поток яростного пламени низвергается на землю, обжигая твоего врага!",
@@ -2296,6 +2298,7 @@ const MODULE = {
 		{
 			id: "pill-berserk",
 			name: "Berserk Pill",
+			description: "Пилюля, мгновенно восстанавливающая здоровье того, кто ее проглотит.",
 			actions: [
 				{
 					id: "pill-berserk-action",

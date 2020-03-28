@@ -12,21 +12,27 @@ class UI {
 
 	static addFightOption(available, item, action, battle) {
 
-		let elOption = document.createElement("div");
-
-		elOption.className = available ? "fight-option" : "fight-option unavailable";
+		let elOption = UI.generateActionOption(available, item, action, "fight-option", true);
 		if (available) {
 			// TODO Need to understand if there's a memory leak here.
 			// elOption.onclick = this.onOption.bind(this, o.id);
 			elOption.onclick = () => battle.act(item, action);
 		}
+		document.getElementById("fight-options").appendChild(elOption);
+	}
+
+	static generateActionOption(available, item, action, baseClass, showCount = false) {
+
+		let elOption = document.createElement("div");
+
+		elOption.className = baseClass + (available ? "" : " unavailable");
 
 		let elOptionName = document.createElement("div");
 		elOptionName.className = "fight-option-name";
 		elOptionName.textContent = action.name;
 		elOption.appendChild(elOptionName);
 
-		if (action.consume) {
+		if (action.consume && showCount) {
 			let elOptionCount = document.createElement("div");
 			elOptionCount.className = "fight-option-cost";
 			elOptionCount.textContent = GAME.inventory.count(item.id);
@@ -40,6 +46,15 @@ class UI {
 			elOption.appendChild(elOptionCost);
 		}
 
+		let remainingCooldown = GAME.remainingActionCooldown(action.id);
+		let fullCooldown = action.cooldown;
+		if (fullCooldown > 0) {
+			let elOptionCost = document.createElement("div");
+			elOptionCost.className = "fight-option-cost";
+			elOptionCost.textContent = "⏳" + (fullCooldown - remainingCooldown) + "/" + fullCooldown; // TODO Fuck Unicode.
+			elOption.appendChild(elOptionCost);
+		}
+
 		// TODO Make a sort of actions not supposed to be attacks or defences, and on them, make the enemy automatically succeed.
 		if (action.max > 0) {
 			let elOptionRange = document.createElement("div");
@@ -48,7 +63,7 @@ class UI {
 			elOption.appendChild(elOptionRange);
 		}
 
-		document.getElementById("fight-options").appendChild(elOption);
+		return elOption;
 	}
 
 	static addFightLoseOption(nextStep) {
@@ -95,6 +110,65 @@ class UI {
 
 	static clearCardOptions() {
 		document.getElementById("card-options").innerHTML = "";
+	}
+
+	static updateInventory() {
+		const elInventory = document.getElementById("inventory-body");
+		elInventory.innerHTML = "";
+		for (let itemId in GAME.inventory.items) {
+			if (!GAME.inventory.items.hasOwnProperty(itemId)) continue;
+			elInventory.appendChild(UI.generateItemTile(itemId));
+		}
+	}
+
+	static generateItemTile(itemId) {
+		const count = GAME.inventory.items[itemId];
+		const item = LIBRARY.items[itemId];
+		// TODO Add cooldown
+		const elItemFull = document.createElement("div");
+		elItemFull.className = "item-full";
+
+		const elItemTop = document.createElement("div");
+		elItemTop.className = "item-top";
+		elItemFull.appendChild(elItemTop);
+
+		const elItemPortrait = document.createElement("div");
+		elItemPortrait.className = "item-portrait";
+		elItemTop.appendChild(elItemPortrait);
+
+		const elItemDescription = document.createElement("div");
+		elItemDescription.className = "item-description";
+		elItemTop.appendChild(elItemDescription);
+
+		const elItemTitle = document.createElement("div");
+		elItemTitle.className = "item-title";
+		elItemDescription.appendChild(elItemTitle);
+
+		const elItemName = document.createElement("div");
+		elItemName.className = "item-name";
+		elItemName.innerHTML = item.name;
+		elItemTitle.appendChild(elItemName);
+
+		if (count > 1) {
+			const elItemCount = document.createElement("div");
+			elItemCount.className = "item-count";
+			elItemCount.innerHTML = count + " шт.";
+			elItemTitle.appendChild(elItemCount);
+		}
+
+		const elItemDescriptionText = document.createElement("div");
+		elItemDescriptionText.className = "item-description-text";
+		elItemDescriptionText.innerHTML = item.description;
+		elItemDescription.appendChild(elItemDescriptionText);
+
+		for (let action of item.actions) {
+			let cooldownReady = GAME.remainingActionCooldown(action.id) <= 0;
+			let elOption = UI.generateActionOption(cooldownReady, item, action, "item-option", false);
+			elItemFull.appendChild(elOption);
+		}
+
+		return elItemFull;
+//	<div class="item-full"><div class="item-top"><div class="item-portrait"></div><div class="item-description"><div class="item-title">Hell Rain</div>A heavy rain of fire</div></div><div class="item-option"><div class="item-option-name">Финт (меч)</div><div class="item-option-cost">⚔1-3</div></div><div class="item-option"><div class="item-option-name">Финт (меч)</div><div class="item-option-cost">⚔1-3</div></div></div>
 	}
 
 	static addCardOption(option) {
