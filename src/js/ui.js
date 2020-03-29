@@ -40,7 +40,7 @@ class UI {
 		if (action.consume && showCount) {
 			let elOptionCount = document.createElement("div");
 			elOptionCount.className = "fight-option-cost";
-			elOptionCount.textContent = GAME.player.inventory.count(item.id);
+			elOptionCount.textContent = GAME.character.inventory.count(item.id);
 			elOption.appendChild(elOptionCount);
 		}
 
@@ -94,7 +94,7 @@ class UI {
 	}
 
 	static updateState() {
-		let state = GAME.player.state;
+		let state = GAME.character.state;
 		document.getElementById("state-energy").innerHTML = state.energy.level + "/" + state.energy.max;
 		document.getElementById("state-fame").innerHTML = state.fame;
 		document.getElementById("state-health").innerHTML = state.health.level + "/" + state.health.max;
@@ -121,16 +121,16 @@ class UI {
 	static updateInventory() {
 		const elInventory = document.getElementById("inventory-body");
 		elInventory.innerHTML = "";
-		for (let itemId in GAME.player.inventory.items) {
-			if (!GAME.player.inventory.items.hasOwnProperty(itemId)) continue;
+		for (let itemId in GAME.character.inventory.items) {
+			if (!GAME.character.inventory.items.hasOwnProperty(itemId)) continue;
 			elInventory.appendChild(UI.generateItemTile(itemId));
 		}
 	}
 
 	static generateItemTile(itemId) {
-		const count = GAME.player.inventory.items[itemId];
+		const count = GAME.character.inventory.items[itemId];
 		const item = LIBRARY.items[itemId];
-		// TODO Add cooldown
+
 		const elItemFull = document.createElement("div");
 		elItemFull.className = "item-full";
 
@@ -195,7 +195,7 @@ class UI {
 			elMenuItemNew.className = "menu-item";
 			elMenuItemNew.innerHTML = "NEW GAME";
 			elMenuItemNew.onclick = () => {
-				GAME = new Game(SAVES.initial);
+				GAME = new Game(LIBRARY.initialSave);
 				GAME.continue();
 			};
 			elMenuContainer.appendChild(elMenuItemNew);
@@ -210,8 +210,6 @@ class UI {
 				}
 				if (SAVES.current !== null) {
 					GAME = new Game(SAVES.current);
-					// TODO Check if the current save is always deleted everywhere.
-					SAVES.current = null;
 					GAME.continue();
 				}
 				if (SAVES.checkpoint !== null) {
@@ -226,7 +224,7 @@ class UI {
 			elMenuItemRestart.onclick = () => {
 				SAVES.current = null;
 				SAVES.checkpoint = null;
-				GAME = new Game(SAVES.initial);
+				GAME = new Game(LIBRARY.initialSave);
 				GAME.continue();
 			};
 			elMenuContainer.appendChild(elMenuItemRestart);

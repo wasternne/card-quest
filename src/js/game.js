@@ -1,13 +1,13 @@
 class Game {
 	constructor(save) {
-		this.player = new Player(save);
+		this.character = new Character(save);
 		this.init(save);
 	}
 
 	saveObject() {
 		let save = {
 			chapter: this.chapter,
-			player: this.player.saveObject(),
+			character: this.character.saveObject(),
 
 			cooldowns: {
 				cards: {},
@@ -15,9 +15,9 @@ class Game {
 			},
 
 			deck: this.deck.map(card => card.id),
-			cardId: this.card === null ? null : this.card.id, // TODO Support this
-			stepId: this.step === null ? null : this.step.id, // TODO Support this
-			battle: this.battle === null ? null : this.battle.saveObject() // TODO Support this
+			cardId: this.card.id,
+			stepId: this.step.id,
+			battle: (typeof this.battle === "undefined" || this.battle === null) ? null : this.battle.saveObject()
 		};
 		for (let cooldownId in this.cooldowns.cards) {
 			if (!this.cooldowns.cards.hasOwnProperty(cooldownId)) continue;
@@ -46,7 +46,7 @@ class Game {
 		} else {
 			// TODO Make cards in library an object? Or build cache right here. Or build an index in library.
 			this.deck = save.deck.map(cardId => LIBRARY.getCard(cardId));
-			// TODO Shuffle cards on load.
+			this.deck = RNG.shuffle(this.deck);
 		}
 
 		if (typeof save.cardId === "undefined" || save.cardId === null) throw "Card id is null!";
@@ -106,15 +106,15 @@ class Game {
 		this.battle = null;
 		this.step = this.card.steps[stepId];
 
-		// Fully regenerate energy every step. TODO Decide if this should be only when new card is opened.
-		this.player.state.energy.level = this.player.state.energy.max; // TODO Move to player.
+		// Fully regenerate energy every step.
+		this.character.state.energy.level = this.character.state.energy.max;
 
-		this.makeCurrentSave();
 		if (typeof this.step === "undefined") throw "The card has no \"" + stepId + "\" step!";
 		if (this.step.script !== null) eval(this.step.script);
 		if (this.step.enemy !== null) {
 			this.startFight(this.step.enemy);
 		} else {
+			this.makeCurrentSave();
 			UI.updatePeace();
 		}
 	}
@@ -136,7 +136,7 @@ class Game {
 		UI.updateState();
 		UI.clearFightOptions();
 
-		if (this.player.state.health.level <= 0) {
+		if (this.character.state.health.level <= 0) {
 			// TODO Understand how interacts with saving.
 			UI.addFightLoseOption(this.battle.enemy.failure);
 			return;
@@ -148,12 +148,12 @@ class Game {
 			return;
 		}
 
-		for (let itemId in this.player.inventory.items) {
-			if (!this.player.inventory.items.hasOwnProperty(itemId)) continue;
+		for (let itemId in this.character.inventory.items) {
+			if (!this.character.inventory.items.hasOwnProperty(itemId)) continue;
 			const item = LIBRARY.items[itemId];
 			if (typeof item === "undefined" || item === null) throw "Item not found: " + itemId;
 			for (let action of item.actions) {
-				let energyEnough = action.energy <= this.player.state.energy.level;
+				let energyEnough = action.energy <= this.character.state.energy.level;
 				let cooldownReady = this.remainingActionCooldown(action.id) <= 0;
 				UI.addFightOption(energyEnough && cooldownReady, item, action, this.battle);
 			}
@@ -168,16 +168,15 @@ class Game {
 			return;
 		}
 		if (option.chapterFinish) {
-			// TODO Additional interchapter screen.
 			this.chapter++;
 			this.deck = LIBRARY.deck(this.chapter);
 			this.cooldowns = {
 				cards: {},
 				actions: {}
 			};
-			this.player.state.health.level = this.player.state.health.max;
-			this.player.state.energy.level = this.player.state.energy.max;
-			this.player.state.satiation.level = this.player.state.satiation.max;
+			this.character.state.health.level = this.character.state.health.max;
+			this.character.state.energy.level = this.character.state.energy.max;
+			this.character.state.satiation.level = this.character.state.satiation.max;
 			this.drawNextCard();
 			this.makeCheckpointSave();
 			this.openCard();
@@ -217,11 +216,11 @@ class Game {
 	}
 
 	tryBuy(itemId, cost) {
-		if (this.player.state.money < cost) {
+		if (this.character.state.money < cost) {
 			return false;
 		}
-		this.player.state.money -= cost;
-		this.player.inventory.add(itemId, 1);
+		this.character.state.money -= cost;
+		this.character.inventory.add(itemId, 1);
 		return true;
 	}
 }

@@ -1,9 +1,8 @@
 class Action {
 
-	// TODO Consider using #private fields.
 	constructor(data) {
-		this.id = data.id; // TODO Decide what to do with undefined values (e. g. for enemies)
-		this.name = data.name;
+		this.id = (typeof data.id === "undefined" || data.id === null) ? null : data.id; // Nullable
+		this.name = (typeof data.name === "undefined" || data.name === null) ? null : data.name; // Nullable
 		this.attack = data.attack;
 		this.consume = typeof data.consume !== "undefined" && data.consume !== null && data.consume;
 		this.energy = (typeof data.energy === "undefined" || data.energy === null) ? 0 : data.energy;

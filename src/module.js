@@ -1,7 +1,7 @@
 const MODULE = {
 	initialSave: {
 		chapter: 1,
-		player: {
+		character: {
 			state: {
 				health: {
 					max: 10,
@@ -71,7 +71,7 @@ const MODULE = {
 			id: "chapter-1-finish",
 			title: "Поглощение ядра",
 			chapters: [ 1 ],
-			requirement: "GAME.player.inventory.count('monster-core-4') > 0;",
+			requirement: "GAME.character.inventory.count('monster-core-4') > 0;",
 			steps: [
 				{
 					id: "start",
@@ -81,7 +81,7 @@ const MODULE = {
 							id: "start",
 							text: "Проглотить ядро...",
 							chapterFinish: true,
-							script: "GAME.player.inventory.removeItem('monster-core-4', 1);"
+							script: "GAME.character.inventory.remove('monster-core-4');"
 						}
 					]
 				}
@@ -102,7 +102,7 @@ const MODULE = {
 						{
 							id: "pill",
 							text: "Пилюля (1з)",
-							requirement: "GAME.player.inventory.count('pill-berserk') < 1",
+							requirement: "GAME.character.inventory.count('pill-berserk') < 1",
 							check: "GAME.tryBuy('pill-berserk', 1);",
 							success: "bought",
 							failure: "not-enough"
@@ -110,7 +110,7 @@ const MODULE = {
 						{
 							id: "spell",
 							text: "Огненный Дождь (3з)",
-							requirement: "GAME.player.inventory.count('heavenly-fire') < 1",
+							requirement: "GAME.character.inventory.count('heavenly-fire') < 1",
 							check: "GAME.tryBuy('heavenly-fire', 3);",
 							success: "bought",
 							failure: "not-enough"
@@ -128,7 +128,7 @@ const MODULE = {
 						{
 							id: "pill",
 							text: "Пилюля (1з)",
-							requirement: "GAME.player.inventory.count('pill-berserk') < 1",
+							requirement: "GAME.character.inventory.count('pill-berserk') < 1",
 							check: "GAME.tryBuy('pill-berserk', 1);",
 							success: "bought",
 							failure: "not-enough"
@@ -136,7 +136,7 @@ const MODULE = {
 						{
 							id: "spell",
 							text: "Огненный Дождь (3з)",
-							requirement: "GAME.player.inventory.count('heavenly-fire') < 1",
+							requirement: "GAME.character.inventory.count('heavenly-fire') < 1",
 							check: "GAME.tryBuy('heavenly-fire', 3);",
 							success: "bought",
 							failure: "not-enough"
@@ -154,7 +154,7 @@ const MODULE = {
 						{
 							id: "pill",
 							text: "Пилюля (1з)",
-							requirement: "GAME.player.inventory.count('pill-berserk') < 1",
+							requirement: "GAME.character.inventory.count('pill-berserk') < 1",
 							check: "GAME.tryBuy('pill-berserk', 1);",
 							success: "bought",
 							failure: "not-enough"
@@ -162,7 +162,7 @@ const MODULE = {
 						{
 							id: "spell",
 							text: "Огненный Дождь (3з)",
-							requirement: "GAME.player.inventory.count('heavenly-fire') < 1",
+							requirement: "GAME.character.inventory.count('heavenly-fire') < 1",
 							check: "GAME.tryBuy('heavenly-fire', 3);",
 							success: "bought",
 							failure: "not-enough"
@@ -176,7 +176,6 @@ const MODULE = {
 			]
 		},
 		{
-			// TODO Change the name.
 			id: "chapter-1-swamp",
 			title: "Топи",
 			chapters: [ 1 ],
@@ -186,7 +185,6 @@ const MODULE = {
 			steps: [
 				{
 					id: "start",
-					// TODO Swamps do not look like this. Go to swamp, walk a bit and return with a better description.
 					text: "Земля постепенно становится все более заболоченной. Траву местами сменяет мох, и все чаще дорогу преграждают ручейки и озерца.",
 					options: [
 						{
@@ -197,7 +195,6 @@ const MODULE = {
 						{
 							id: "leave",
 							text: "Кошмар какой! Срочно выбираться отсюда.",
-							// TODO Add skill check: orientation in wilds. And add skill check UI.
 							check: "Math.random() > 0.5",
 							success: "finish",
 							failure: "swamp"
@@ -221,16 +218,14 @@ const MODULE = {
 						{
 							id: "ok",
 							text: "Напиться воды.",
-							// TODO Add skill check: dodge. And add skill check UI.
-							check: "Math.random() > 0.5",
+							check: "(GAME.character.state.health.level > 1) && (Math.random() > 0.5)",
 							success: "dodged",
 							failure: "not dodged"
 						},
 						{
 							id: "leave",
 							text: "Искать способ выбраться отсюда.",
-							script: "GAME.player.state.satiation --;",
-							// TODO Add skill check: orientation in wilds. And add skill check UI.
+							script: "GAME.character.state.satiation --;",
 							check: "Math.random() > 0.5",
 							success: "finish",
 							failure: "still swamp"
@@ -240,12 +235,11 @@ const MODULE = {
 				{
 					id: "still swamp",
 					text: "Спустя долгое время ты выбираешься на еще одну тропинку... Или ту же самую?..",
-					script: "GAME.player.state.satiation --;",
+					script: "GAME.character.state.satiation --;",
 					options: [
 						{
 							id: "leave",
 							text: "Идти по тропе",
-							// TODO Add skill check: orientation in wilds. And add skill check UI.
 							check: "Math.random() > 0.5",
 							success: "finish",
 							failure: "swamp"
@@ -264,7 +258,6 @@ const MODULE = {
 						{
 							id: "leave",
 							text: "Попытаться сбежать",
-							// TODO Add skill check: escape. And add skill check UI.
 							check: "Math.random() > 0.5",
 							success: "run away",
 							failure: "fight"
@@ -274,7 +267,7 @@ const MODULE = {
 				{
 					id: "not dodged",
 					text: "Наклонившись над озером, чтобы зачерпнуть воды, ты поскальзываешься и падаешь прямо в воду... Навстречу поднимающимся из глубины щупальцам!",
-					script: "GAME.player.state.health.level --;", // TODO Should be possible to die here.
+					script: "GAME.character.state.health.level --;",
 					options: [
 						{
 							id: "ok",
@@ -286,7 +279,6 @@ const MODULE = {
 				{
 					id: "fight",
 					enemy: {
-						// TODO Fight!
 						name: "Болотный спрут",
 						health: { max: 10, level: 10 },
 						introText: "Гигантский спрут вылезает из болота!",
@@ -324,7 +316,7 @@ const MODULE = {
 				{
 					id: "victory",
 					text: "Вспоров монстру брюхо, ты извлекаешь из его внутренностей ядро - и отправляешься дальше в путь.",
-					script: "GAME.player.inventory.add('monster-core-4');",
+					script: "GAME.character.inventory.add('monster-core-4');",
 					options: [
 						{
 							id: "ok",
@@ -407,7 +399,7 @@ const MODULE = {
 					name: "Берсерк (пилююля)",
 					attackText: "Ты спешно проглатываешь пилюлю...",
 					successText: "Ты не должен видеть это сообщение!", // TODO Some items are not supposed to be successful. Support undefined successText.
-					onAttempt: "GAME.player.state.health.level = GAME.player.state.health.max;",
+					onAttempt: "GAME.character.state.health.level = GAME.character.state.health.max;",
 					min: 0,
 					max: 0
 				}

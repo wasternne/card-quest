@@ -12,8 +12,7 @@ class Inventory {
 		return this.items[itemId];
 	}
 
-	// TODO Make remove(itemId, amount = 1)
-	removeItem(itemId, amount) {
+	remove(itemId, amount = 1) {
 		if (this.count(itemId) < amount) throw "Not enough items: " + itemId;
 		this.items[itemId] -= amount;
 		if (this.items[itemId] === 0) {

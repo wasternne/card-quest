@@ -7,11 +7,8 @@ class Library {
 	}
 
 	deck(chapter) {
-		return this.cards
-			.filter(c => c.chapters.indexOf(chapter) > -1)
-			.map(c => [c, Math.random()])
-			.sort((a, b) => a[1] - b[1])
-			.map(c => c[0]);
+		const filteredDeck = this.cards.filter(c => c.chapters.indexOf(chapter) > -1);
+		return RNG.shuffle(filteredDeck);
 	}
 
 	getCard(cardId) {
