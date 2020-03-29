@@ -1,15 +1,20 @@
 class Battle {
-	constructor(enemyData) {
+	constructor(enemyData, log = "") {
 		this.enemy = {
 			name: enemyData.name,
 			success: enemyData.success,
 			failure: enemyData.failure,
 			health: {
-				max: enemyData.health,
-				level: enemyData.health
+				max: enemyData.health.max,
+				level: enemyData.health.level
 			},
-			actions: enemyData.actions.slice()
+			actions: enemyData.actions.map(action => new Action(action))
 		};
+		this.log = log;
+	}
+
+	saveObject() {
+		return this;
 	}
 
 	act(item, playerAction) {
@@ -30,14 +35,14 @@ class Battle {
 			GAME.player.inventory.removeItem(item.id, 1);
 		}
 
-		let description = "";
+		this.log = "";
 
 		let playerRoll = playerAction.roll();
-		description += "<div class='green'>" + playerAction.attackText + " " + (playerAction.attack ? "(attack:" : "(defence:") + playerRoll + ")" + "</div>";
+		this.log += "<div class='green'>" + playerAction.attackText + " " + (playerAction.attack ? "(attack:" : "(defence:") + playerRoll + ")" + "</div>";
 
 		let enemyAction = this.enemy.actions[RNG.rand(this.enemy.actions.length)];
 		let enemyRoll = enemyAction.roll();
-		description += "<div class='red'>" + enemyAction.attackText + " " + (enemyAction.attack ? "(attack:" : "(defence:") + enemyRoll + ")" + "</div>";
+		this.log += "<div class='red'>" + enemyAction.attackText + " " + (enemyAction.attack ? "(attack:" : "(defence:") + enemyRoll + ")" + "</div>";
 
 		let playerPrevail = playerRoll > enemyRoll;
 		let enemyPrevail = enemyRoll > playerRoll;
@@ -46,29 +51,25 @@ class Battle {
 		if (enemyAction.onAttempt !== null) eval(enemyAction.onAttempt);
 
 		if (!(playerAction.attack || enemyAction.attack)) {
-			description += "<div class='grey'>You both are defending...</div>";
+			this.log += "<div class='grey'>You both are defending...</div>";
 		} else if (playerPrevail) {
-			description += "<div class='green'>You prevail!</div>";
-			description += "<div class='green'>" + playerAction.successText + "</div>";
+			this.log += "<div class='green'>You prevail!</div>";
+			this.log += "<div class='green'>" + playerAction.successText + "</div>";
 			if (playerAction.onSuccess !== null) eval(playerAction.onSuccess);
 			if (playerAction.attack) {
 				this.enemy.health.level -= playerRoll;
 			}
 		} else if (enemyPrevail) {
-			description += "<div class='red'>Enemy prevails!</div>";
-			description += "<div class='red'>" + enemyAction.successText + "</div>";
+			this.log += "<div class='red'>Enemy prevails!</div>";
+			this.log += "<div class='red'>" + enemyAction.successText + "</div>";
 			if (enemyAction.onSuccess !== null) eval(enemyAction.onSuccess);
 			if (enemyAction.attack) {
 				GAME.player.state.health.level -= enemyRoll;
 			}
 		} else {
-			description += "<div class='grey'>You are equal...</div>";
+			this.log += "<div class='grey'>You are equal...</div>";
 		}
 
-		GAME.refreshFight(description);
-	}
-
-	saveObject() {
-		return null;
+		GAME.refreshFight();
 	}
 }

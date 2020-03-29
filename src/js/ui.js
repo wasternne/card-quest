@@ -196,7 +196,7 @@ class UI {
 			elMenuItemNew.innerHTML = "NEW GAME";
 			elMenuItemNew.onclick = () => {
 				GAME = new Game(SAVES.initial);
-				GAME.start();
+				GAME.continue();
 			};
 			elMenuContainer.appendChild(elMenuItemNew);
 		} else {
@@ -204,12 +204,20 @@ class UI {
 			elMenuItemContinue.className = "menu-item";
 			elMenuItemContinue.innerHTML = "CONTINUE";
 			elMenuItemContinue.onclick = () => {
-				if (GAME === null) {
+				if (GAME !== null) {
+					UI.setMode("peace");
+					return;
+				}
+				if (SAVES.current !== null) {
 					GAME = new Game(SAVES.current);
 					// TODO Check if the current save is always deleted everywhere.
 					SAVES.current = null;
+					GAME.continue();
 				}
-				GAME.continue();
+				if (SAVES.checkpoint !== null) {
+					GAME = new Game(SAVES.checkpoint);
+					GAME.continue();
+				}
 			};
 			elMenuContainer.appendChild(elMenuItemContinue);
 			let elMenuItemRestart = document.createElement("div");
@@ -219,7 +227,7 @@ class UI {
 				SAVES.current = null;
 				SAVES.checkpoint = null;
 				GAME = new Game(SAVES.initial);
-				GAME.start();
+				GAME.continue();
 			};
 			elMenuContainer.appendChild(elMenuItemRestart);
 		}
@@ -229,7 +237,7 @@ class UI {
 			elMenuItemNew.innerHTML = "RESTART THE CHAPTER " + SAVES.checkpoint.chapter;
 			elMenuItemNew.onclick = () => {
 				GAME = new Game(SAVES.checkpoint);
-				GAME.start();
+				GAME.continue();
 			};
 			elMenuContainer.appendChild(elMenuItemNew);
 		}
@@ -242,5 +250,19 @@ class UI {
 			document.close();
 		};
 		elMenuContainer.appendChild(elMenuItemQuit);
+	}
+
+	static updatePeace() {
+		UI.updateCard(GAME.card.title, GAME.step.text);
+		UI.clearCardOptions();
+		for (let o in GAME.step.options) {
+			if (!GAME.step.options.hasOwnProperty(o)) continue;
+			let option = GAME.step.options[o];
+			if (!option.checkRequirements(this)) {
+				continue;
+			}
+			UI.addCardOption(option);
+		}
+		UI.updateState();
 	}
 }

@@ -15,8 +15,8 @@ class Game {
 			},
 
 			deck: this.deck.map(card => card.id),
-			card: this.card === null ? null : this.card.id, // TODO Support this
-			step: this.step === null ? null : this.step.id, // TODO Support this
+			cardId: this.card === null ? null : this.card.id, // TODO Support this
+			stepId: this.step === null ? null : this.step.id, // TODO Support this
 			battle: this.battle === null ? null : this.battle.saveObject() // TODO Support this
 		};
 		for (let cooldownId in this.cooldowns.cards) {
@@ -46,20 +46,27 @@ class Game {
 		} else {
 			// TODO Make cards in library an object? Or build cache right here. Or build an index in library.
 			this.deck = save.deck.map(cardId => LIBRARY.getCard(cardId));
+			// TODO Shuffle cards on load.
 		}
-		this.card = null; // TODO Support this
-		this.step = null; // TODO Support this
-		this.battle = null; // TODO Support this
-	}
 
-	start() {
-		UI.setMode("peace");
-		this.nextCard(true);
+		if (typeof save.cardId === "undefined" || save.cardId === null) throw "Card id is null!";
+		this.card = LIBRARY.getCard(save.cardId);
+		this.deck = this.deck.filter(card => card.id !== this.card.id);
+
+		if (typeof save.stepId === "undefined" || save.stepId === null) throw "Step id is null!";
+		this.step = this.card.steps[save.stepId];
+
+		this.battle = (typeof save.battle === "undefined" || save.battle === null) ? null : new Battle(save.battle.enemy, save.battle.log);
 	}
 
 	continue() {
-		UI.setMode("peace");
-		this.nextCard(false);
+		if (typeof this.battle !== "undefined" && this.battle !== null) {
+			UI.setMode("fight");
+			this.refreshFight(this.battle.log);
+		} else {
+			UI.setMode("peace");
+			UI.updatePeace();
+		}
 	}
 
 	updateCooldowns() {
@@ -73,44 +80,42 @@ class Game {
 		}
 	}
 
-	nextCard(chapterStart = false) {
-		if (!chapterStart) this.makeCurrentSave();
-		let newCard = this.deck.find(c => c.checkRequirements(this) && c.chapterStart === chapterStart);
-		if (typeof newCard === "undefined") throw "No suitable cards found!";
-		this.deck = this.deck.filter(c => c !== newCard);
-		this.openCard(newCard);
+	drawNextCard() {
+		this.card = this.deck.find(c => c.checkRequirements(this));
+		if (typeof this.card === "undefined") throw "No suitable cards found!";
+		this.deck = this.deck.filter(c => c !== this.card);
+
+		this.step = this.card.steps["start"];
 	}
 
-	openCard(newCard) {
+	onNewCard() {
 		this.updateCooldowns();
-		this.card = newCard;
 		for (let c in this.card.cooldowns) {
 			if (!this.card.cooldowns.hasOwnProperty(c)) continue;
 			this.cooldowns.cards[c] = this.card.cooldowns[c];
 		}
+	}
+
+	openCard() {
+		this.makeCurrentSave();
+		this.onNewCard();
 		this.openStep("start");
 	}
 
 	openStep(stepId) {
+		this.battle = null;
 		this.step = this.card.steps[stepId];
+
+		// Fully regenerate energy every step. TODO Decide if this should be only when new card is opened.
+		this.player.state.energy.level = this.player.state.energy.max; // TODO Move to player.
+
+		this.makeCurrentSave();
 		if (typeof this.step === "undefined") throw "The card has no \"" + stepId + "\" step!";
 		if (this.step.script !== null) eval(this.step.script);
 		if (this.step.enemy !== null) {
 			this.startFight(this.step.enemy);
 		} else {
-			UI.updateCard(this.card.title, this.step.text);
-			UI.clearCardOptions();
-			for (let o in this.step.options) {
-				if (!this.step.options.hasOwnProperty(o)) continue;
-				let option = this.step.options[o];
-				if (!option.checkRequirements(this)) {
-					continue;
-				}
-				UI.addCardOption(option);
-			}
-			// Fully regenerate energy every step. TODO Decide if this should be only when new card is opened.
-			this.player.state.energy.level = this.player.state.energy.max; // TODO Move to player.
-			UI.updateState();
+			UI.updatePeace();
 		}
 	}
 
@@ -120,20 +125,25 @@ class Game {
 		this.refreshFight(enemy.introText);
 	}
 
-	refreshFight(description) {
+	refreshFight() {
 		if (this.battle === null) {
 			console.error("No battle is happening!");
 		}
-		UI.updateFight(this.battle.enemy.name, this.battle.enemy.health.level, description);
+
+		this.makeCurrentSave();
+
+		UI.updateFight(this.battle.enemy.name, this.battle.enemy.health.level, this.battle.log);
 		UI.updateState();
 		UI.clearFightOptions();
 
 		if (this.player.state.health.level <= 0) {
+			// TODO Understand how interacts with saving.
 			UI.addFightLoseOption(this.battle.enemy.failure);
 			return;
 		}
 
 		if (this.battle.enemy.health.level <= 0) {
+			// TODO Understand how interacts with saving.
 			UI.addFightWinOption(this.battle.enemy.success);
 			return;
 		}
@@ -168,19 +178,22 @@ class Game {
 			this.player.state.health.level = this.player.state.health.max;
 			this.player.state.energy.level = this.player.state.energy.max;
 			this.player.state.satiation.level = this.player.state.satiation.max;
+			this.drawNextCard();
 			this.makeCheckpointSave();
-			this.nextCard(true);
+			this.openCard();
 			return;
 		}
 		let resultId = option.rollCheck() ? option.success : option.failure;
 		if (resultId !== null) {
 			this.openStep(resultId);
 		} else {
-			this.nextCard(false);
+			this.drawNextCard();
+			this.openCard();
 		}
 	}
 
 	makeCheckpointSave() {
+		this.makeCurrentSave();
 		SAVES.checkpoint = this.saveObject();
 		// TODO While making Android version, change this into something different.
 		window.localStorage.setItem("SAVES", JSON.stringify(SAVES));
@@ -194,6 +207,7 @@ class Game {
 
 	static onDeath() {
 		GAME = null;
+		SAVES.current = null;
 	}
 
 	remainingActionCooldown(actionId) {
@@ -203,11 +217,11 @@ class Game {
 	}
 
 	tryBuy(itemId, cost) {
-		if (this.player.state.money >= cost) {
-			this.player.state.money -= cost;
-			this.player.inventory.add(itemId, 1);
-			return true;
+		if (this.player.state.money < cost) {
+			return false;
 		}
-		return false;
+		this.player.state.money -= cost;
+		this.player.inventory.add(itemId, 1);
+		return true;
 	}
 }

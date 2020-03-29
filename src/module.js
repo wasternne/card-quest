@@ -26,7 +26,9 @@ const MODULE = {
 		cooldowns: {
 			cards: {},
 			actions: {}
-		}
+		},
+		cardId: "chapter-1-start",
+		stepId: "start"
 	},
 	cards: [
 		{
@@ -286,7 +288,7 @@ const MODULE = {
 					enemy: {
 						// TODO Fight!
 						name: "Болотный спрут",
-						health: 10,
+						health: { max: 10, level: 10 },
 						introText: "Гигантский спрут вылезает из болота!",
 						success: "victory",
 						failure: "defeat",
@@ -296,14 +298,14 @@ const MODULE = {
 								attackText: "Спрут пытается обмотать тебя щупальцем!",
 								successText: "Кончик щупальца проникает тебе в рот!",
 								min: 1,
-								max: 3
+								max: 4
 							},
 							{
 								attack: false,
 								attackText: "С неожиданным проворством спрут отползает обратно в болото...",
 								successText: "Твоя атака разрушает все на том месте, где... уже нет спрута.",
 								min: 1,
-								max: 3
+								max: 2
 							}
 						]
 					},
