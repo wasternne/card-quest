@@ -1,17 +1,6 @@
 class Game {
 	constructor() {
-		this.state = {
-			health: { max: 10, level: 10 },
-			energy: { max: 10, level: 10 },
-			satiation: { max: 10, level: 10 },
-			money: 5,
-			karma: 0,
-			fame: 0
-		};
-		this.inventory = new Inventory();
-		this.relations = {};
-		this.values = {};
-
+		this.player = new Player();
 		this.init(1);
 	}
 
@@ -83,7 +72,7 @@ class Game {
 				UI.addCardOption(option);
 			}
 			// Fully regenerate energy every step. TODO Decide if this should be only when new card is opened.
-			this.state.energy.level = this.state.energy.max;
+			this.player.state.energy.level = this.player.state.energy.max; // TODO Move to player.
 			UI.updateState();
 		}
 	}
@@ -102,7 +91,7 @@ class Game {
 		UI.updateState();
 		UI.clearFightOptions();
 
-		if (this.state.health.level <= 0) {
+		if (this.player.state.health.level <= 0) {
 			UI.addFightLoseOption(this.battle.enemy.failure);
 			return;
 		}
@@ -112,12 +101,12 @@ class Game {
 			return;
 		}
 
-		for (let itemId in this.inventory.items) {
-			if (!this.inventory.items.hasOwnProperty(itemId)) continue;
+		for (let itemId in this.player.inventory.items) {
+			if (!this.player.inventory.items.hasOwnProperty(itemId)) continue;
 			const item = LIBRARY.items[itemId];
 			if (typeof item === "undefined" || item === null) throw "Item not found: " + itemId;
 			for (let action of item.actions) {
-				let energyEnough = action.energy <= this.state.energy.level;
+				let energyEnough = action.energy <= this.player.state.energy.level;
 				let cooldownReady = this.remainingActionCooldown(action.id) <= 0;
 				UI.addFightOption(energyEnough && cooldownReady, item, action, this.battle);
 			}
@@ -150,9 +139,9 @@ class Game {
 	}
 
 	tryBuy(itemId, cost) {
-		if (this.state.money >= cost) {
-			this.state.money -= cost;
-			this.inventory.add(itemId, 1);
+		if (this.player.state.money >= cost) {
+			this.player.state.money -= cost;
+			this.player.inventory.add(itemId, 1);
 			return true;
 		}
 		return false;

@@ -14,10 +14,10 @@ class Battle {
 
 	act(item, playerAction) {
 		if (playerAction.energy > 0) {
-			if (GAME.state.energy.level < playerAction.energy) throw "Attempt to use an action of energy cost too high!";
-			GAME.state.energy.level -= playerAction.energy;
-		} else if (GAME.state.energy.level < GAME.state.energy.max) {
-			GAME.state.energy.level ++; // Energy regen.
+			if (GAME.player.state.energy.level < playerAction.energy) throw "Attempt to use an action of energy cost too high!";
+			GAME.player.state.energy.level -= playerAction.energy;
+		} else if (GAME.player.state.energy.level < GAME.player.state.energy.max) {
+			GAME.player.state.energy.level ++; // Energy regen.
 		}
 
 		if (playerAction.cooldown > 0) {
@@ -27,7 +27,7 @@ class Battle {
 		}
 
 		if (playerAction.consume) {
-			GAME.inventory.removeItem(item.id, 1);
+			GAME.player.inventory.removeItem(item.id, 1);
 		}
 
 		let description = "";
@@ -59,7 +59,7 @@ class Battle {
 			description += "<div class='red'>" + enemyAction.successText + "</div>";
 			if (enemyAction.onSuccess !== null) eval(enemyAction.onSuccess);
 			if (enemyAction.attack) {
-				GAME.state.health.level -= enemyRoll;
+				GAME.player.state.health.level -= enemyRoll;
 			}
 		} else {
 			description += "<div class='grey'>You are equal...</div>";

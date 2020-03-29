@@ -35,7 +35,7 @@ class UI {
 		if (action.consume && showCount) {
 			let elOptionCount = document.createElement("div");
 			elOptionCount.className = "fight-option-cost";
-			elOptionCount.textContent = GAME.inventory.count(item.id);
+			elOptionCount.textContent = GAME.player.inventory.count(item.id);
 			elOption.appendChild(elOptionCount);
 		}
 
@@ -89,12 +89,12 @@ class UI {
 	}
 
 	static updateState() {
-		document.getElementById("state-energy").innerHTML = GAME.state.energy.level + "/" + GAME.state.energy.max;
-		document.getElementById("state-fame").innerHTML = GAME.state.fame;
-		document.getElementById("state-health").innerHTML = GAME.state.health.level + "/" + GAME.state.health.max;
-		document.getElementById("state-karma").innerHTML = GAME.state.karma > 0 ? ("+" + GAME.state.karma) : GAME.state.karma;
-		document.getElementById("state-money").innerHTML = GAME.state.money;
-		document.getElementById("state-satiation").innerHTML = GAME.state.satiation.level + "/" + GAME.state.satiation.max;
+		document.getElementById("state-energy").innerHTML = GAME.player.state.energy.level + "/" + GAME.player.state.energy.max;
+		document.getElementById("state-fame").innerHTML = GAME.player.state.fame;
+		document.getElementById("state-health").innerHTML = GAME.player.state.health.level + "/" + GAME.player.state.health.max;
+		document.getElementById("state-karma").innerHTML = GAME.player.state.karma > 0 ? ("+" + GAME.player.state.karma) : GAME.player.state.karma;
+		document.getElementById("state-money").innerHTML = GAME.player.state.money;
+		document.getElementById("state-satiation").innerHTML = GAME.player.state.satiation.level + "/" + GAME.player.state.satiation.max;
 	}
 
 	static updateFight(enemyName, enemyHealth, log) {
@@ -115,14 +115,14 @@ class UI {
 	static updateInventory() {
 		const elInventory = document.getElementById("inventory-body");
 		elInventory.innerHTML = "";
-		for (let itemId in GAME.inventory.items) {
-			if (!GAME.inventory.items.hasOwnProperty(itemId)) continue;
+		for (let itemId in GAME.player.inventory.items) {
+			if (!GAME.player.inventory.items.hasOwnProperty(itemId)) continue;
 			elInventory.appendChild(UI.generateItemTile(itemId));
 		}
 	}
 
 	static generateItemTile(itemId) {
-		const count = GAME.inventory.items[itemId];
+		const count = GAME.player.inventory.items[itemId];
 		const item = LIBRARY.items[itemId];
 		// TODO Add cooldown
 		const elItemFull = document.createElement("div");
