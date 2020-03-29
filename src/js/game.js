@@ -165,6 +165,9 @@ class Game {
 				cards: {},
 				actions: {}
 			};
+			this.player.state.health.level = this.player.state.health.max;
+			this.player.state.energy.level = this.player.state.energy.max;
+			this.player.state.satiation.level = this.player.state.satiation.max;
 			this.makeCheckpointSave();
 			this.nextCard(true);
 			return;
