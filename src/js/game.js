@@ -1,29 +1,65 @@
 class Game {
-	constructor() {
-		this.player = new Player();
-		this.init(1);
+	constructor(save) {
+		this.player = new Player(save);
+		this.init(save);
 	}
 
-	init(chapter) {
-		this.chapter = chapter;
+	saveObject() {
+		let save = {
+			chapter: this.chapter,
+			player: this.player.saveObject(),
 
-		// TODO Reload a corresponding save for the chapter.
+			cooldowns: {
+				cards: {},
+				actions: {}
+			},
 
-		this.cooldowns = {
-			actions: { },
-			cards: { }
+			deck: this.deck.map(card => card.id),
+			card: this.card === null ? null : this.card.id, // TODO Support this
+			step: this.step === null ? null : this.step.id, // TODO Support this
+			battle: this.battle === null ? null : this.battle.saveObject() // TODO Support this
 		};
+		for (let cooldownId in this.cooldowns.cards) {
+			if (!this.cooldowns.cards.hasOwnProperty(cooldownId)) continue;
+			save.cooldowns.cards[cooldownId] = this.cooldowns.cards[cooldownId];
+		}
+		for (let actionId in this.cooldowns.actions) {
+			if (!this.cooldowns.actions.hasOwnProperty(actionId)) continue;
+			save.cooldowns.actions[actionId] = this.cooldowns.actions[actionId];
+		}
+		return save;
+	}
 
-		this.deck= LIBRARY.deck(1);
-
-		this.card = null;
-		this.step = null;
-		this.battle = null;
+	init(save) {
+		this.chapter = (typeof save.chapter === "undefined" || save.chapter === null) ? 1 : save.chapter;
+		this.cooldowns = { cards: {}, actions: {} };
+		for (let cooldownId in save.cooldowns.cards) {
+			if (!save.cooldowns.cards.hasOwnProperty(cooldownId)) continue;
+			this.cooldowns.cards[cooldownId] = save.cooldowns.cards[cooldownId];
+		}
+		for (let actionId in save.cooldowns.actions) {
+			if (!save.cooldowns.actions.hasOwnProperty(actionId)) continue;
+			this.cooldowns.actions[actionId] = save.cooldowns.actions[actionId];
+		}
+		if (typeof save.deck === "undefined" || save.deck === null) {
+			this.deck = LIBRARY.deck(this.chapter);
+		} else {
+			// TODO Make cards in library an object? Or build cache right here. Or build an index in library.
+			this.deck = save.deck.map(cardId => LIBRARY.getCard(cardId));
+		}
+		this.card = null; // TODO Support this
+		this.step = null; // TODO Support this
+		this.battle = null; // TODO Support this
 	}
 
 	start() {
 		UI.setMode("peace");
 		this.nextCard(true);
+	}
+
+	continue() {
+		UI.setMode("peace");
+		this.nextCard(false);
 	}
 
 	updateCooldowns() {
@@ -38,6 +74,7 @@ class Game {
 	}
 
 	nextCard(chapterStart = false) {
+		if (!chapterStart) this.makeCurrentSave();
 		let newCard = this.deck.find(c => c.checkRequirements(this) && c.chapterStart === chapterStart);
 		if (typeof newCard === "undefined") throw "No suitable cards found!";
 		this.deck = this.deck.filter(c => c !== newCard);
@@ -116,20 +153,44 @@ class Game {
 	onOption(option) {
 		if (option.script !== null) eval(option.script);
 		if (option.death) {
-			this.onDeath();
+			Game.onDeath();
 			UI.setMode("menu");
+			return;
+		}
+		if (option.chapterFinish) {
+			// TODO Additional interchapter screen.
+			this.chapter++;
+			this.deck = LIBRARY.deck(this.chapter);
+			this.cooldowns = {
+				cards: {},
+				actions: {}
+			};
+			this.makeCheckpointSave();
+			this.nextCard(true);
 			return;
 		}
 		let resultId = option.rollCheck() ? option.success : option.failure;
 		if (resultId !== null) {
 			this.openStep(resultId);
 		} else {
-			this.nextCard();
+			this.nextCard(false);
 		}
 	}
 
-	onDeath() {
-		this.init(1);
+	makeCheckpointSave() {
+		SAVES.checkpoint = this.saveObject();
+		// TODO While making Android version, change this into something different.
+		window.localStorage.setItem("SAVES", JSON.stringify(SAVES));
+	}
+
+	makeCurrentSave() {
+		SAVES.current = this.saveObject();
+		// TODO While making Android version, change this into something different.
+		window.localStorage.setItem("SAVES", JSON.stringify(SAVES));
+	}
+
+	static onDeath() {
+		GAME = null;
 	}
 
 	remainingActionCooldown(actionId) {

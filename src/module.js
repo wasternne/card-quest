@@ -1,6 +1,36 @@
 const MODULE = {
+	initialSave: {
+		chapter: 1,
+		player: {
+			state: {
+				health: {
+					max: 10,
+					level: 10
+				},
+				energy: {
+					max: 10,
+					level: 10
+				},
+				satiation: {
+					max: 10,
+					level: 10
+				},
+				money: 5,
+				karma: 0,
+				fame: 0
+			},
+			inventory: {},
+			relations: {},
+			values: {}
+		},
+		cooldowns: {
+			cards: {},
+			actions: {}
+		}
+	},
 	cards: [
 		{
+			id: "chapter-1-start",
 			title: "Начало пути",
 			chapters: [ 1 ],
 			chapterStart: true,
@@ -18,6 +48,45 @@ const MODULE = {
 			]
 		},
 		{
+			id: "chapter-2-start",
+			title: "Глава 2",
+			chapters: [ 2 ],
+			chapterStart: true,
+			steps: [
+				{
+					id: "start",
+					text: "Много дней ты проводишь в непрерывной медитации, переваривая ядро монстра. Но наконец настает время продолжить путь!",
+					options: [
+						{
+							id: "start",
+							text: "Встать"
+						}
+					]
+				}
+			]
+		},
+		{
+			id: "chapter-1-finish",
+			title: "Поглощение ядра",
+			chapters: [ 1 ],
+			requirement: "GAME.player.inventory.count('monster-core-4') > 0;",
+			steps: [
+				{
+					id: "start",
+					text: "Ядро убитого тобой монстра - ровно то, чего тебе не хватало, чтобы начать культивацию!",
+					options: [
+						{
+							id: "start",
+							text: "Проглотить ядро...",
+							chapterFinish: true,
+							script: "GAME.player.inventory.removeItem('monster-core-4', 1);"
+						}
+					]
+				}
+			]
+		},
+		{
+			id: "chapter-1-merchant",
 			title: "Бродячий торговец",
 			chapters: [ 1 ],
 			cooldowns: {
@@ -106,6 +175,7 @@ const MODULE = {
 		},
 		{
 			// TODO Change the name.
+			id: "chapter-1-swamp",
 			title: "Топи",
 			chapters: [ 1 ],
 			cooldowns: {
@@ -251,7 +321,8 @@ const MODULE = {
 				},
 				{
 					id: "victory",
-					text: "Содрав с монстра шкуру, ты немного переводишь дух - и отправляешься дальше в путь.",
+					text: "Вспоров монстру брюхо, ты извлекаешь из его внутренностей ядро - и отправляешься дальше в путь.",
+					script: "GAME.player.inventory.add('monster-core-4');",
 					options: [
 						{
 							id: "ok",

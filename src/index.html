@@ -309,7 +309,7 @@
 
         }
 
-        .menu-container {
+        #menu-container {
             display: flex;
             flex-direction: row;
             flex-wrap: wrap;
@@ -327,15 +327,19 @@
             background-color: #333;
             box-shadow: 0 0 4px 0px #000000aa;
         }
+
+        .menu-item.unavailable {
+            color: #666;
+        }
     </style>
 </head>
 <body>
 <div id="container">
     <div class="screen" id="screen-menu">
-        <div class="menu-container">
-            <div class="menu-item" onclick="GAME.start();"><div>Restart from scratch</div><div>(all progress will be lost)</div></div>
-            <div class="menu-item" onclick="">Restart the chapter X (TODO)</div>
-            <div class="menu-item" onclick="UI.setMode('peace');">Resume</div> <!-- TODO Disable when there's no active game. -->
+        <div id="menu-container">
+            <div id="menu-restart-from-scratch" class="menu-item" onclick="GAME.start();"><div>Restart from scratch</div><div>(all progress will be lost)</div></div>
+            <div id="menu-restart-current" class="menu-item" onclick="">Restart the chapter X (TODO)</div>
+            <div id="menu-continue" class="menu-item" onclick="UI.setMode('peace');">Resume</div> <!-- TODO Disable when there's no active game. -->
         </div>
     </div>
     <div class="screen" id="screen-death">
@@ -389,7 +393,6 @@
         </div>
     </div>
 </div>
-<script src="./js/player.js"></script>
 <script src="./js/action.js"></script>
 <script src="./js/battle.js"></script>
 <script src="./js/card.js"></script>
@@ -399,12 +402,16 @@
 <script src="./js/item.js"></script>
 <script src="./js/library.js"></script>
 <script src="./js/option.js"></script>
+<script src="./js/player.js"></script>
 <script src="./js/rng.js"></script>
+<script src="./js/saves.js"></script>
 <script src="./js/step.js"></script>
 <script src="./js/ui.js"></script>
 <script>
 	const LIBRARY = new Library(MODULE);
-	const GAME = new Game();
+	let localSaves = window.localStorage.getItem("SAVES");
+	const SAVES = (typeof localSaves === "undefined" || localSaves === null) ? new Saves() : JSON.parse(localSaves);
+	let GAME = null;
 	UI.setMode("menu");
 </script>
 </body>

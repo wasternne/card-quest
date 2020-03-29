@@ -67,4 +67,8 @@ class Battle {
 
 		GAME.refreshFight(description);
 	}
+
+	saveObject() {
+		return null;
+	}
 }

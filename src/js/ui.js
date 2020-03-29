@@ -1,6 +1,11 @@
 class UI {
 	static setMode(mode) {
 		let elScreens = document.getElementsByClassName("screen");
+		switch (mode) {
+			case "menu": UI.updateMenu(); break;
+			case "inventory": UI.updateInventory(); break;
+			// TODO Should update any mode.
+		}
 		for (let screen of elScreens) {
 			screen.style['display'] = ("screen-" + mode === screen.getAttribute("id")) ? null : "none";
 		}
@@ -169,7 +174,6 @@ class UI {
 		}
 
 		return elItemFull;
-//	<div class="item-full"><div class="item-top"><div class="item-portrait"></div><div class="item-description"><div class="item-title">Hell Rain</div>A heavy rain of fire</div></div><div class="item-option"><div class="item-option-name">Финт (меч)</div><div class="item-option-cost">⚔1-3</div></div><div class="item-option"><div class="item-option-name">Финт (меч)</div><div class="item-option-cost">⚔1-3</div></div></div>
 	}
 
 	static addCardOption(option) {
@@ -180,5 +184,63 @@ class UI {
 		// elOption.onclick = this.onOption.bind(this, o.id);
 		elOption.onclick = () => GAME.onOption(option);
 		document.getElementById("card-options").appendChild(elOption);
+	}
+
+	static updateMenu() {
+		let elMenuContainer = document.getElementById("menu-container");
+		elMenuContainer.innerHTML = "";
+
+		if (SAVES.current === null && SAVES.checkpoint === null && GAME === null) {
+			let elMenuItemNew = document.createElement("div");
+			elMenuItemNew.className = "menu-item";
+			elMenuItemNew.innerHTML = "NEW GAME";
+			elMenuItemNew.onclick = () => {
+				GAME = new Game(SAVES.initial);
+				GAME.start();
+			};
+			elMenuContainer.appendChild(elMenuItemNew);
+		} else {
+			let elMenuItemContinue = document.createElement("div");
+			elMenuItemContinue.className = "menu-item";
+			elMenuItemContinue.innerHTML = "CONTINUE";
+			elMenuItemContinue.onclick = () => {
+				if (GAME === null) {
+					GAME = new Game(SAVES.current);
+					// TODO Check if the current save is always deleted everywhere.
+					SAVES.current = null;
+				}
+				GAME.continue();
+			};
+			elMenuContainer.appendChild(elMenuItemContinue);
+			let elMenuItemRestart = document.createElement("div");
+			elMenuItemRestart.className = "menu-item";
+			elMenuItemRestart.innerHTML = "<div>START FROM SCRATCH</div><div>(all progress will be lost)</div>";
+			elMenuItemRestart.onclick = () => {
+				SAVES.current = null;
+				SAVES.checkpoint = null;
+				GAME = new Game(SAVES.initial);
+				GAME.start();
+			};
+			elMenuContainer.appendChild(elMenuItemRestart);
+		}
+		if (SAVES.checkpoint !== null) {
+			let elMenuItemNew = document.createElement("div");
+			elMenuItemNew.className = "menu-item";
+			elMenuItemNew.innerHTML = "RESTART THE CHAPTER " + SAVES.checkpoint.chapter;
+			elMenuItemNew.onclick = () => {
+				GAME = new Game(SAVES.checkpoint);
+				GAME.start();
+			};
+			elMenuContainer.appendChild(elMenuItemNew);
+		}
+		let elMenuItemQuit = document.createElement("div");
+		elMenuItemQuit.className = "menu-item";
+		elMenuItemQuit.innerHTML = "QUIT";
+		elMenuItemQuit.onclick = () => {
+			GAME.makeCurrentSave();
+			// TODO Temporary measure.
+			document.close();
+		};
+		elMenuContainer.appendChild(elMenuItemQuit);
 	}
 }
