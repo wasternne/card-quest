@@ -222,17 +222,6 @@
             margin: 0 2px;
         }
 
-        #screen-death {
-            display: flex;
-            flex-direction: column;
-            justify-content: center;
-            text-align: center;
-            font-size: large;
-            font-weight: bold;
-            color: #dd0000;
-            text-shadow: 0px 0px 12px black;
-        }
-
         .header-bar {
             flex: 0 0 auto;
             display: flex;
@@ -337,13 +326,7 @@
 <div id="container">
     <div class="screen" id="screen-menu">
         <div id="menu-container">
-            <div id="menu-restart-from-scratch" class="menu-item" onclick="GAME.start();"><div>Restart from scratch</div><div>(all progress will be lost)</div></div>
-            <div id="menu-restart-current" class="menu-item" onclick="">Restart the chapter X (TODO)</div>
-            <div id="menu-continue" class="menu-item" onclick="UI.setMode('peace');">Resume</div> <!-- TODO Disable when there's no active game. -->
         </div>
-    </div>
-    <div class="screen" id="screen-death">
-        YOU DIE
     </div>
     <div class="screen" id="screen-fight">
         <div id="fight">
@@ -356,16 +339,16 @@
     </div>
     <div class="screen" id="screen-inventory">
         <div class="header-bar">
+            <div id="inventory-menu-button" class="header-button" onclick="UI.setMode('menu')">Menu</div>
             <div class="header-button inactive">Inventory</div>
-            <div id="inventory-menu-button" class="header-button">Menu</div>
             <div id="inventory-game-button" class="header-button" onclick="UI.setMode('peace')">Game</div>
         </div>
         <div id="inventory-body"></div>
     </div>
     <div class="screen" id="screen-peace">
         <div class="header-bar">
+            <div id="menu-button" class="header-button" onclick="UI.setMode('menu')">Menu</div>
             <div id="inventory-button" class="header-button" onclick="UI.updateInventory();UI.setMode('inventory');">Inventory</div><!--TODO Move onclick to code?-->
-            <div id="menu-button" class="header-button">Menu</div>
             <div class="header-button inactive">Game</div>
         </div>
         <div id="card-container">

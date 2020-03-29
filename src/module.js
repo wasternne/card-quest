@@ -70,6 +70,18 @@ const MODULE = {
 			]
 		},
 		{
+			id: "chapter-2-end",
+			title: "Победа",
+			chapters: [ 2 ],
+			steps: [
+				{
+					id: "start",
+					text: "Лишь сейчас ты понимаешь: путь завершен. Этот мир слишком мал. Ты достиг всего, чего в нем можно достичь.",
+					options: []
+				}
+			]
+		},
+		{
 			id: "chapter-1-finish",
 			title: "Поглощение ядра",
 			chapters: [ 1 ],
