@@ -1,6 +1,5 @@
 class Game {
 	constructor() {
-
 		this.state = {
 			health: { max: 10, level: 10 },
 			energy: { max: 10, level: 10 },
@@ -9,17 +8,24 @@ class Game {
 			karma: 0,
 			fame: 0
 		};
-
 		this.inventory = new Inventory();
+		this.relations = {};
+		this.values = {};
+
+		this.init(1);
+	}
+
+	init(chapter) {
+		this.chapter = chapter;
+
+		// TODO Reload a corresponding save for the chapter.
 
 		this.cooldowns = {
 			actions: { },
 			cards: { }
 		};
-		this.relations = {};
-		this.values = {};
 
-		this.deck= LIBRARY.deck();
+		this.deck= LIBRARY.deck(1);
 
 		this.card = null;
 		this.step = null;
@@ -28,8 +34,8 @@ class Game {
 
 	start() {
 		UI.setMode("peace");
-		this.nextCard();
-	};
+		this.nextCard(true);
+	}
 
 	updateCooldowns() {
 		for (let c in this.cooldowns.cards) {
@@ -40,23 +46,24 @@ class Game {
 			if (!this.cooldowns.items.hasOwnProperty(c)) continue;
 			this.cooldowns.items[c]--;
 		}
-	};
+	}
 
-	nextCard() {
+	nextCard(chapterStart = false) {
+		let newCard = this.deck.find(c => c.checkRequirements(this) && c.chapterStart === chapterStart);
+		if (typeof newCard === "undefined") throw "No suitable cards found!";
+		this.deck = this.deck.filter(c => c !== newCard);
+		this.openCard(newCard);
+	}
+
+	openCard(newCard) {
 		this.updateCooldowns();
-		this.card = this.deck.find(c => c.checkRequirements());
-		if (typeof this.card === "undefined") throw "No available cards left!";
-		this.deck = this.deck.filter(c => c !== this.card);
-		this.openCard();
-	};
-
-	openCard() {
+		this.card = newCard;
 		for (let c in this.card.cooldowns) {
 			if (!this.card.cooldowns.hasOwnProperty(c)) continue;
 			this.cooldowns.cards[c] = this.card.cooldowns[c];
 		}
 		this.openStep("start");
-	};
+	}
 
 	openStep(stepId) {
 		this.step = this.card.steps[stepId];
@@ -70,7 +77,7 @@ class Game {
 			for (let o in this.step.options) {
 				if (!this.step.options.hasOwnProperty(o)) continue;
 				let option = this.step.options[o];
-				if (!option.checkRequirements()) {
+				if (!option.checkRequirements(this)) {
 					continue;
 				}
 				UI.addCardOption(option);
@@ -79,13 +86,13 @@ class Game {
 			this.state.energy.level = this.state.energy.max;
 			UI.updateState();
 		}
-	};
+	}
 
 	startFight(enemy) {
 		this.battle = new Battle(enemy);
 		UI.setMode("fight");
 		this.refreshFight(enemy.introText);
-	};
+	}
 
 	refreshFight(description) {
 		if (this.battle === null) {
@@ -115,17 +122,26 @@ class Game {
 				UI.addFightOption(energyEnough && cooldownReady, item, action, this.battle);
 			}
 		}
-	};
+	}
 
 	onOption(option) {
 		if (option.script !== null) eval(option.script);
+		if (option.death) {
+			this.onDeath();
+			UI.setMode("menu");
+			return;
+		}
 		let resultId = option.rollCheck() ? option.success : option.failure;
 		if (resultId !== null) {
 			this.openStep(resultId);
 		} else {
 			this.nextCard();
 		}
-	};
+	}
+
+	onDeath() {
+		this.init(1);
+	}
 
 	remainingActionCooldown(actionId) {
 		const cd = this.cooldowns.actions[actionId];

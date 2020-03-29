@@ -2000,7 +2000,25 @@ const MODULE = {
 					}
 				},*/
 		{
+			title: "Начало пути",
+			chapters: [ 1 ],
+			chapterStart: true,
+			steps: [
+				{
+					id: "start",
+					text: "В какой-то момент ты понимаешь, что тебя ничто не держит в привычном тебе мире. Ты просто открываешь дверь...",
+					options: [
+						{
+							id: "start",
+							text: "Сделать шаг"
+						}
+					]
+				}
+			]
+		},
+		{
 			title: "Бродячий торговец",
+			chapters: [ 1 ],
 			cooldowns: {
 				"npc": 2
 			},
@@ -2088,6 +2106,7 @@ const MODULE = {
 		{
 			// TODO Change the name.
 			title: "Топи",
+			chapters: [ 1 ],
 			cooldowns: {
 				"locations": 2
 			},
@@ -2220,7 +2239,14 @@ const MODULE = {
 				},
 				{
 					id: "defeat",
-					text: "Ты бессильно трепыхаешься, с ужасом наблюдая щупальце, копающееся в твоих кишках..."
+					text: "Ты бессильно трепыхаешься, с ужасом наблюдая щупальце, копающееся в твоих кишках...",
+					options: [
+						{
+							id: "quit",
+							death: true,
+							text: "Перерождение"
+						}
+					]
 				},
 				{
 					id: "victory",

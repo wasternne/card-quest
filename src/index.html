@@ -312,6 +312,11 @@
 </head>
 <body>
 <div id="container">
+    <div class="screen" id="screen-menu">
+        <div class="menu-item" onclick="GAME.start();">Restart from scratch (all progress will be lost!).</div>
+        <div class="menu-item" onclick="">Restart the chapter X (TODO)</div>
+        <div class="menu-item" onclick="UI.setMode('peace');">Resume</div> <!-- TODO Disable when there's no active game. -->
+    </div>
     <div class="screen" id="screen-death">
         YOU DIE
     </div>
@@ -378,7 +383,7 @@
 <script>
 	const LIBRARY = new Library(MODULE);
 	const GAME = new Game();
-	GAME.start();
+	UI.setMode("menu");
 </script>
 </body>
 </html>

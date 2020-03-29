@@ -2,6 +2,7 @@ class Option {
 	constructor(data) {
 		this.id = data.id;
 		this.text = data.text;
+		this.death = (typeof data.death === "undefined" || data.death === null) ? false : data.death;
 		this.script = (typeof data.script === "undefined" || data.script === null) ? null : data.script;
 		this.success = (typeof data.success === "undefined" || data.success === null) ? null : data.success;
 		this.requirement = (typeof data.requirement === "undefined" || data.requirement === null) ? null : data.requirement;

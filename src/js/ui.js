@@ -72,7 +72,7 @@ class UI {
 		elOption.textContent = "Поражение";
 		elOption.onclick = () => {
 			UI.setMode("peace");
-			this.openStep(nextStep);
+			GAME.openStep(nextStep);
 		};
 		document.getElementById("fight-options").appendChild(elOption);
 	}
