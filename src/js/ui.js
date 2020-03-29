@@ -211,12 +211,12 @@ class UI {
 				if (SAVES.current !== null) {
 					GAME = new Game(SAVES.current);
 					GAME.continue();
-//					return;
+					return;
 				}
 				if (SAVES.checkpoint !== null) {
 					GAME = new Game(SAVES.checkpoint);
 					GAME.continue();
-//					return;
+					return;
 				}
 			};
 			elMenuContainer.appendChild(elMenuItemContinue);
@@ -226,6 +226,7 @@ class UI {
 			elMenuItemRestart.onclick = () => {
 				SAVES.current = null;
 				SAVES.checkpoint = null;
+				window.localStorage.removeItem("SAVES");
 				GAME = new Game(LIBRARY.initialSave);
 				GAME.continue();
 			};
@@ -241,15 +242,6 @@ class UI {
 			};
 			elMenuContainer.appendChild(elMenuItemNew);
 		}
-		let elMenuItemQuit = document.createElement("div");
-		elMenuItemQuit.className = "menu-item";
-		elMenuItemQuit.innerHTML = "QUIT";
-		elMenuItemQuit.onclick = () => {
-			GAME.makeCurrentSave();
-			// TODO Temporary measure.
-			document.close();
-		};
-		elMenuContainer.appendChild(elMenuItemQuit);
 	}
 
 	static updatePeace() {
