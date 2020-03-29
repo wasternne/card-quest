@@ -211,10 +211,12 @@ class UI {
 				if (SAVES.current !== null) {
 					GAME = new Game(SAVES.current);
 					GAME.continue();
+//					return;
 				}
 				if (SAVES.checkpoint !== null) {
 					GAME = new Game(SAVES.checkpoint);
 					GAME.continue();
+//					return;
 				}
 			};
 			elMenuContainer.appendChild(elMenuItemContinue);

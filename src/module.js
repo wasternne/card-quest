@@ -19,7 +19,9 @@ const MODULE = {
 				karma: 0,
 				fame: 0
 			},
-			inventory: {},
+			inventory: {
+				"sword-1": 1
+			},
 			relations: {},
 			values: {}
 		},

@@ -1,8 +1,6 @@
 class Inventory {
 	constructor() {
-		this.items = {
-			"sword-1": 1
-		};
+		this.items = {};
 	}
 
 	count(itemId) {
