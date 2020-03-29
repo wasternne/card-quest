@@ -89,12 +89,13 @@ class UI {
 	}
 
 	static updateState() {
-		document.getElementById("state-energy").innerHTML = GAME.player.state.energy.level + "/" + GAME.player.state.energy.max;
-		document.getElementById("state-fame").innerHTML = GAME.player.state.fame;
-		document.getElementById("state-health").innerHTML = GAME.player.state.health.level + "/" + GAME.player.state.health.max;
-		document.getElementById("state-karma").innerHTML = GAME.player.state.karma > 0 ? ("+" + GAME.player.state.karma) : GAME.player.state.karma;
-		document.getElementById("state-money").innerHTML = GAME.player.state.money;
-		document.getElementById("state-satiation").innerHTML = GAME.player.state.satiation.level + "/" + GAME.player.state.satiation.max;
+		let state = GAME.player.state;
+		document.getElementById("state-energy").innerHTML = state.energy.level + "/" + state.energy.max;
+		document.getElementById("state-fame").innerHTML = state.fame;
+		document.getElementById("state-health").innerHTML = state.health.level + "/" + state.health.max;
+		document.getElementById("state-karma").innerHTML = state.karma > 0 ? ("+" + state.karma) : state.karma;
+		document.getElementById("state-money").innerHTML = state.money;
+		document.getElementById("state-satiation").innerHTML = state.satiation.level + "/" + state.satiation.max;
 	}
 
 	static updateFight(enemyName, enemyHealth, log) {
