@@ -1,4 +1,7 @@
 class Game {
+
+	static MIN_KARMA = -100;
+
 	constructor(save) {
 		this.character = new Character(save);
 		this.init(save);
@@ -183,6 +186,25 @@ class Game {
 			return;
 		}
 		let resultId = option.rollCheck() ? option.success : option.failure;
+
+		// Check if the player is yet alive
+		if (this.character.state.health.level <= 0) {
+			this.card = LIBRARY.deathCards.health;
+			this.step = this.card.steps["start"];
+			this.openCard();
+			return;
+		} else if (this.character.state.satiation.level <= 0) {
+			this.card = LIBRARY.deathCards.satiation;
+			this.step = this.card.steps["start"];
+			this.openCard();
+			return;
+		} else if (this.character.state.karma <= Game.MIN_KARMA) {
+			this.card = LIBRARY.deathCards.karma;
+			this.step = this.card.steps["start"];
+			this.openCard();
+			return;
+		}
+
 		if (resultId !== null) {
 			this.openStep(resultId);
 		} else {
