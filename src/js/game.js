@@ -245,4 +245,30 @@ class Game {
 		this.character.inventory.add(itemId, 1);
 		return true;
 	}
+
+	tryBuyFood(amount, cost) {
+		if (this.character.state.money < cost) {
+			return false;
+		}
+		if (this.character.state.satiation.level >= this.character.state.satiation.max) {
+			return false;
+		}
+		this.character.state.money -= cost;
+		this.character.state.satiation.level += amount;
+		return true;
+	}
+
+	satiate(amount) {
+		this.character.state.satiation.level += amount;
+		if (this.character.state.satiation.level > this.character.state.satiation.max) {
+			this.character.state.satiation.level = this.character.state.satiation.max;
+		}
+	}
+
+	heal(amount) {
+		this.character.state.health.level += amount;
+		if (this.character.state.health.level > this.character.state.health.max) {
+			this.character.state.health.level = this.character.state.health.max;
+		}
+	}
 }

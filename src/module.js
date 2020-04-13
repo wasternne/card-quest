@@ -180,7 +180,7 @@ const MODULE = {
 			id: "chapter-1-finish",
 			title: "Поглощение ядра",
 			chapters: [ 1 ],
-			requirement: "GAME.character.inventory.count('monster-core-4') > 0;",
+			requirement: "GAME.character.inventory.count('path-to-datong') >= 5;",
 			steps: [
 				{
 					id: "start",
@@ -198,8 +198,1321 @@ const MODULE = {
 		},
 		{
 			id: "chapter-1-merchant",
+			title: "Торговец",
+			chapters: [ 1 ],
+			cooldowns: {
+				"npc": 2,
+			},
+			steps: [
+				{
+					id: "start",
+					text: "Предлагает закупиться зельями.",
+					options: [
+						{
+							id: "buy",
+							text: "Взглянуть на товары",
+							success: "assortment"
+						},
+						{
+							id: "ignore",
+							text: "Попрощаться"
+						},
+						{
+							id: "rob",
+							text: "ограбить",
+							success: "rob"
+						}
+					]
+				},
+				{
+					id: "rob",
+					enemy: {
+						name: "Торговец",
+						health: { max: 5, level: 5 },
+						introText: "Зачем платить, если можно взять все даром?",
+						success: "victory",
+						failure: "defeat",
+						actions: [
+							{
+								attack: true,
+								attackText: "Торговец кидает в тебя каким-то кувшином!",
+								successText: "Кувшин разбивается об твой лоб, и тебя окатывает волна вина!",
+								min: 1,
+								max: 3
+							},
+							{
+								attack: false,
+								attackText: "Торговец зовет на помощь и пытается убежать...",
+								successText: "Торговец уворачивается от твоего удара!",
+								min: 1,
+								max: 2
+							}
+						]
+					},
+				},
+				{
+					id: "victory",
+					text: "Торговец падает бездыханным. Как голодный зверь, ты запихиваешь в себя всю его еду и уходишь, прихватив с собой золото торговца и единственный ценный товар - неплохой кинжал.",
+					script: "GAME.character.state.karma -= 3;" +
+						"GAME.character.state.satiation.level = GAME.character.state.satiation.max;" +
+						"GAME.character.state.karma += 3;" +
+						"GAME.character.inventory.add('dagger-0');",
+					options: [
+						{
+							id: "buy",
+							text: "Идти дальше"
+						}
+					]
+				},
+				{
+					id: "defeat",
+					text: "'В прошлом я был наемником, охранявшим караваны от таких, как ты,' - презрительно цедит торговец сквозь зубы, вытирая дубинку от твоей крови...",
+					options: [
+						{
+							id: "quit",
+							death: true,
+							text: "Перерождение"
+						}
+					]
+				},
+				{
+					id: "assortment",
+					text: "Что есть у торговца:",
+					options: [
+						{
+							id: "rice",
+							text: "Рис (1з)",
+							requirement: "GAME.character.state.satiation.level < GAME.character.state.satiation.max",
+							check: "GAME.tryBuyFood(1, 1)",
+							success: "buy-success",
+							failure: "buy-failure-food"
+						},
+						{
+							id: "dagger",
+							text: "Кинжал (3з)",
+							requirement: "GAME.character.inventory.count('dagger-0') < 1",
+							check: "GAME.tryBuy('dagger-0', 3)",
+							success: "buy-success",
+							failure: "buy-failure"
+						},
+						{
+							id: "start",// TODO Fix the potential bad scenarios of e. g. greeting the trader twice.
+							text: "Отказаться",
+							success: "start",
+						}
+					]
+				},
+				{
+					id: "buy-success",
+					text: "Пожалуйста! Что-нибудь еще?",
+					options: [
+						{
+							id: "rice",
+							text: "Рис (1з)",
+							requirement: "GAME.character.state.satiation.level < GAME.character.state.satiation.max",
+							check: "GAME.tryBuyFood(1, 1)",
+							success: "buy-success",
+							failure: "buy-failure-food"
+						},
+						{
+							id: "dagger",
+							text: "Кинжал (3з)",
+							check: "GAME.tryBuy('dagger-0', 3)",
+							requirement: "GAME.character.inventory.count('dagger-0') < 1",
+							success: "buy-success",
+							failure: "buy-failure"
+						},
+						{
+							id: "reject",
+							text: "Отказаться",
+							success: "start"
+						}
+					]
+				},
+				{
+					id: "buy-failure",
+					text: "К сожалению, у тебя не хватает денег.",
+					options: [
+						{
+							id: "rice",
+							text: "Рис (1з)",
+							requirement: "GAME.character.state.satiation.level < GAME.character.state.satiation.max",
+							check: "GAME.tryBuyFood(1, 1)",
+							success: "buy-success",
+							failure: "buy-failure-food"
+						},
+						{
+							id: "dagger",
+							text: "Кинжал (3з)",
+							check: "GAME.tryBuy('dagger-0', 3)",
+							requirement: "GAME.character.inventory.count('dagger-0') < 1",
+							success: "buy-success",
+							failure: "buy-failure"
+						},
+						{
+							id: "reject",
+							text: "Отказаться",
+							success: "start"
+						}
+					]
+				}
+			]
+		},
+		{
+			id: "chapter-1-cat",
+			title: "Котик",
+			chapters: [ 1 ],
+			cooldowns: {
+				"creature": 2,
+			},
+			steps: [
+				{
+					id: "start",
+					text: "Котик сидит на солнышке и греется.",
+					options: [
+						{
+							id: "imitate",
+							text: "Взять пример",
+							success: "me-too"
+						},
+						{
+							id: "pet",
+							text: "Погладить котика и угостить вкусняшкой",
+							success: "get-pet"
+						},
+						{
+							id: "kick",
+							text: "Пнуть котика",
+							success: "kick"
+						},
+						{
+							id: "ignore",
+							text: "Пройти мимо"
+						}
+					]
+				},
+				{
+					id: "me-too",
+					text: "Лучи солнца пронизывают тебя насквозь. Котик не спешит, котику хорошо, котик - шаг на пути к просветлению. Ты чувствуешь, что стал лучше понимать мир.",
+					script: "GAME.character.state.energy.max ++;",
+					options: [
+						{
+							id: "finish",
+							text: "Покинуть котика"
+						}
+					]
+				},
+				{
+					id: "get-pet",
+					text: "Ты делишься с котиком частью своей пищи. Котик хочет еще! Теперь он не отстанет от тебя.",
+					script: "GAME.character.state.satiation.level -= 1; GAME.character.inventory.add('pet-cat');",
+					options: [
+						{
+							id: "finish",
+							text: "Взять котика с собой"
+						}
+					]
+				},
+				{
+					id: "kick",
+					enemy: {
+						name: "Котик",
+						health: { max: 3, level: 3 },
+						introText: "Разлегся тут!",
+						success: "victory",
+						failure: "defeat",
+						actions: [
+							{
+								attack: true,
+								attackText: "Котик бросается в яростную атаку!",
+								successText: "Когти котика полосуют твое лицо!",
+								min: 1,
+								max: 5
+							}
+						]
+					},
+				},
+				{
+					id: "victory",
+					text: "Ты пожираешь тушку котика, стараясь не обращать внимание на муки совести.",
+					script: "GAME.character.state.karma -= 2;" +
+						"GAME.satiate(1);",
+					options: [
+						{
+							id: "buy",
+							text: "Идти дальше"
+						}
+					]
+				},
+				{
+					id: "defeat",
+					text: "Спустя какое-то время, с трудом отбившись от разъяренного кота, ты перевязываешь раны как можешь, пытаясь остановить сочащуюся кровь...",
+					options: [
+						{
+							id: "quit",
+							script: "GAME.heal(1);",
+							text: "Идти дальше"
+						}
+					]
+				}
+			]
+		},
+		{
+			id: "chapter-1-sun",
+			title: "Солнце",
+			chapters: [ 1 ],
+			cooldowns: {
+				"weather": 2,
+			},
+			steps: [
+				{
+					id: "start",
+					text: "Солнце печет.",
+					options: [
+						{
+							id: "ignore",
+							text: "Идти дальше",
+							success: "ignore"
+						},
+						{
+							id: "sit",
+							text: "Присесть на обочину под дерево и отдохнуть",
+							success: "sit"
+						},
+						{
+							id: "meditate",
+							text: "Медитировать",
+							success: "meditate"
+						}
+					]
+				},
+				{
+					id: "ignore",
+					text: "Кажется, ты переоценил свои силы",
+					script: "GAME.character.state.health.level --;" +
+						"GAME.character.state.satiation.level --;",
+					options: [
+						{
+							id: "ok",
+							text: "Идти дальше"
+						}
+					]
+				},
+				{
+					id: "sit",
+					text: "Сидя в тени, ты отдыхаешь и копишь силы, чтобы пойти дальше.",
+					script: "GAME.satiate(1);",
+					options: [
+						{
+							id: "ok",
+							text: "Идти дальше"
+						}
+					]
+				},
+				{
+					id: "ignore",
+					text: "...Солнце клонится к закату. Капли пота стекают по лбу, не давая сосредоточиться, а в желудке урчит все громче. Но, по крайней мере, ты не получил солнечный удар.",
+					script: "GAME.character.state.satiation.level --;",// TODO В таких местах стоит добавить сильно больше случайности. В данном случае - зависящей от уровня энергии персонажа?
+					options: [
+						{
+							id: "ok",
+							text: "Идти дальше"
+						}
+					]
+				}
+			]
+		},
+		{
+			id: "chapter-1-road",
+			title: "Дорога",
+			chapters: [ 1 ],
+			cooldowns: {
+				"location": 2,
+			},
+			steps: [
+				{
+					id: "start",
+					text: "топ-топ-топ, ничего не происходит, устал",
+					options: [
+						{
+							id: "rest",
+							text: "присесть посреди чистого поля, передохнуть, подумать",
+							success: "rest"
+						},
+						{
+							id: "go",
+							text: "упорно переть вперед, не давая себе расслабляться",
+							success: "go"
+						}
+					]
+				},
+				{
+					id: "rest",
+					text: "Вроде и отдохнул, но... Начинается дождь, а ты - в чистом поле. Укрыться негде. Простыл и заболел.",
+					script: "GAME.satiate(1);" +
+						"GAME.character.state.health.level --;",
+					options: [
+						{
+							id: "ok",
+							text: "Идти дальше"
+						}
+					]
+				},
+				{
+					id: "go",
+					text: "Упорно идешь ли за ли. Устал, но стал ближе к цели.",
+					script: "GAME.character.state.satiation.level --;",
+					options: [
+						{
+							id: "ok",
+							text: "Идти дальше"
+						}
+					]
+				}
+			]
+		},
+		{
+			id: "chapter-1-moon",
+			title: "Луна",
+			chapters: [ 1 ],
+			cooldowns: {
+				"weather": 2,
+			},
+			steps: [
+				{
+					id: "start",
+					text: "Луна ярко светит.",
+					options: [
+						{
+							id: "go",
+							text: "Идти дальше, несмотря на ночь",
+							success: "go"
+						},
+						{
+							id: "walk",
+							text: "Прогуляться неспеша по окрестностям",
+							success: "walk"
+						},
+						{
+							id: "fire",
+							text: "Развести костер и спать",
+							success: "fire"
+						}
+					]
+				},
+				{
+					id: "go",
+					text: "Топаешь всю ночь напролет напролом. Устал, свернул не туда, лучше бы не ходил.",
+					script: "GAME.character.state.satiation.level --;",
+					options: [
+						{
+							id: "ok",
+							text: "Идти дальше"
+						}
+					]
+				},
+				{
+					id: "walk",
+					text: "Красиво. Луна. Садишься и медитируешь на луну - получается! Ночь какая-то особая.",
+					script: "GAME.character.state.energy.max ++;",
+					options: [
+						{
+							id: "ok",
+							text: "Идти дальше"
+						}
+					]
+				},
+				{
+					id: "fire",
+					text: "Разводишь костер, отдыхаешь. Высыпаешься и залечиваешь раны. Просыпаешься бодрым и здоровым.",
+					script: "GAME.satiate(1);" +
+						"GAME.character.state.health.level = GAME.character.state.health.max;",
+					options: [
+						{
+							id: "ok",
+							text: "Идти дальше"
+						}
+					]
+				}
+			]
+		},
+		{
+			id: "chapter-1-missionary",
+			title: "Миссионер",
+			chapters: [ 1 ],
+			cooldowns: {
+				"npc": 2,
+			},
+			steps: [
+				{
+					id: "start",
+					text: "Убеждает присоединиться к странной вере, угрожает иначе побить.",
+					options: [
+						{
+							id: "kill",
+							text: "побить",
+							success: "hit"
+						},
+						{
+							id: "bow",
+							text: "признать его правоту и поклониться его божеству",
+							success: "bow"
+						},
+						{
+							id: "help",
+							text: "дать денег",
+							requirement: "GAME.character.state.money >= 1;",
+							success: "help"
+						},
+						{
+							id: "cast",
+							text: "показать чудо (заклинание) и переубедить его в свою пользу",
+							success: "cast"
+						}
+					]
+				},
+				{
+					id: "hit",
+					enemy: {
+						name: "Миссионер-культист",
+						health: { max: 8, level: 8 },
+						introText: "Культист возносит молитву Кутулуху!",
+						success: "victory",
+						failure: "defeat",
+						actions: [
+							{
+								attack: true,
+								attackText: "Культист пытается обмотать тебя щупальцем!",
+								successText: "Кончик щупальца проникает тебе в рот!",
+								min: 1,
+								max: 4
+							},
+							{
+								attack: false,
+								attackText: "С неожиданным проворством культист отскакивает назад...",
+								successText: "Твоя атака разрушает все на том месте, где... уже нет культиста.",
+								min: 1,
+								max: 2
+							}
+						]
+					},
+				},
+				{
+					id: "defeat",
+					text: "Миссионер приносит тебя в жертву демонам!",
+					options: [
+						{
+							id: "ok",
+							death: true,
+							text: "Перерождение"
+						}
+					]
+				},
+				{
+					id: "victory",
+					text: "Ты побеждаешь! Что делать с миссионером?",
+					options: [
+						{
+							id: "kill",
+							text: "Принести в жертву его же богам",
+							success: "kill"
+						},
+						{
+							id: "convince",
+							text: "Прочитать проповедь",
+							success: "convince"
+						}
+					]
+				},
+				{
+					id: "kill",
+					text: "Цинично приносишь миссионера в жертву его же демонам. Но что-то и с тобой тоже явно не так?",
+					script: "GAME.character.state.karma --;", // TODO Give some reward, possibly a spell
+					options: [
+						{
+							id: "ok",
+							text: "Идти дальше"
+						}
+					]
+				},
+				{
+					id: "convince",
+					text: "Убеждаешь миссионера, что он неправ.",
+					script: "GAME.character.state.karma ++;",
+					options: [
+						{
+							id: "ok",
+							text: "Идти дальше"
+						}
+					]
+				},
+				{
+					id: "bow",
+					text: "Признаешь его правоту и поклоняешься его божеству. Чувствуешь, что сделал фигню.",
+					script: "GAME.character.state.karma --;",
+					options: [
+						{
+							id: "ok",
+							text: "Идти дальше"
+						}
+					]
+				},
+				{
+					id: "help",
+					text: "Признаешь его правоту и даешь денег. Чувствуешь, что сделал полнейшую фигню.",
+					script: "GAME.character.state.karma --; GAME.character.state.money --;",
+					options: [
+						{
+							id: "ok",
+							text: "Идти дальше"
+						}
+					]
+				},
+				{
+					id: "cast",
+					text: "Показал чудо (прочитал заклинание). Миссионер понял, что был неправ.",
+					script: "GAME.character.state.karma ++;",
+					options: [
+						{
+							id: "ok",
+							text: "Идти дальше"
+						}
+					]
+				}
+			]
+		},
+		{
+			id: "chapter-1-market",
+			title: "Рынок",
+			chapters: [ 1 ],
+			cooldowns: {
+				"location": 2,
+			},
+			steps: [
+				{
+					id: "start",
+					text: "стражник ловит вора, который кричит, что ничего не крал",
+					options: [
+						{
+							id: "catch",
+							text: "поймать",
+							success: "catch"
+						},
+						{
+							id: "stop",
+							text: "остановить стражника",
+							success: "stop"
+						},
+						{
+							id: "ignore",
+							text: "Внимательно следить, чтобы тебя самого не обокрали",
+							success: "ignore"
+						},
+						{
+							id: "steal",
+							text: "втихую спереть что-то",
+							success: "steal"
+						}
+					]
+				},
+				{
+					id: "catch",
+					enemy: {
+						name: "Вор",
+						health: { max: 4, level: 4 },
+						introText: "Ты хватаешь вора за край рубахи и резко дергаешь на себя...",
+						success: "thief-victory",
+						failure: "thief-defeat",
+						actions: [
+							{
+								attack: true,
+								attackText: "Вор пинается...",
+								successText: "...нога вора прилетает тебе в лицо!",
+								min: 1,
+								max: 3
+							},
+							{
+								attack: false,
+								attackText: "Вор опять пытается сбежать...",
+								successText: "Он бежит! Хватай его!",
+								min: 1,
+								max: 3
+							}
+						]
+					}
+				},
+				{
+					id: "thief-victory",
+					text: "Ты задерживаешь вора и получаешь скромную награду от стражи.",
+					script: "GAME.character.state.money ++;",
+					options: [
+						{
+							id: "ok",
+							text: "Идти дальше"
+						}
+					]
+				},
+				{
+					id: "thief-defeat",
+					text: "Пока вы с вором дрались, подбежала стража и накостыляла (только ему, к счастью). Тебя же просто поблагодарили.",
+					script: "GAME.character.state.health = 1; GAME.character.state.karma ++;",
+					options: [
+						{
+							id: "ok",
+							text: "Идти дальше"
+						}
+					]
+				},
+				{
+					id: "stop",
+					text: "Ты пытаешься 'случайно' преградить путь страже, но это приводит лишь к тому, что ночь ты проводишь в темнице, крепко побитый. Впрочем, тебе там даже кидают лепешку (непонятно из чего) и дают выспаться, а наутро выпускают.",
+					script: "GAME.character.state.health.level -= 1;" +
+						"if (GAME.character.state.money >= 1) GAME.character.state.money --;" +
+						"GAME.satiate(1);",
+					options: [
+						{
+							id: "ok",
+							text: "Идти дальше"
+						}
+					]
+				},
+				{
+					id: "ignore",
+					text: "Ты проходишь дальше, не обращая внимания и тщательно следя за собственным кошельком.",
+					options: [
+						{
+							id: "ok",
+							text: "Идти дальше"
+						}
+					]
+				},
+				{
+					id: "steal",
+					text: "Пока все заняты воришкой, ты успеваешь утащить чей-то кошелек.",
+					script: "GAME.character.state.money ++;" +
+						"GAME.character.state.karma --;", // TODO Steal an item. Have a chance to be caught.
+					options: [
+						{
+							id: "ok",
+							text: "Идти дальше"
+						}
+					]
+				}
+			]
+		},
+		{
+			id: "chapter-1-guard",
+			title: "Стражник",
+			chapters: [ 1 ],
+			cooldowns: {
+				"npc": 2,
+			},
+			steps: [
+				{
+					id: "start",
+					text: "Стражник пытается арестовать.",
+					options: [
+						{
+							id: "resist",
+							text: "Сопротивляться",
+							success: "resist"
+						},
+						{
+							id: "yield",
+							text: "Сдаться",
+							success: "yield"
+						},
+						{
+							id: "bribe",
+							text: "Подкупить",
+							success: "bribe"
+						}
+					]
+				},
+				{
+					id: "resist",
+					text: "",
+					script: "GAME.",
+					options: [
+						{
+							id: "ok",
+							text: "Идти дальше"
+						}
+					]
+				},
+				{
+					id: "yield",
+					text: "",
+					script: "GAME.",
+					options: [
+						{
+							id: "ok",
+							text: "Идти дальше"
+						}
+					]
+				},
+				{
+					id: "bribe",
+					text: "",
+					script: "GAME.",
+					options: [
+						{
+							id: "ok",
+							text: "Идти дальше"
+						}
+					]
+				}
+			]
+		},
+		{
+			id: "chapter-1-locust",
+			title: "Саранча",
+			chapters: [ 1 ],
+			cooldowns: {
+				"calamity": 2,
+			},
+			steps: [
+				{
+					id: "start",
+					text: "идешь по полю, налетает саранча",
+					options: [
+						{
+							id: "help",
+							text: "помочь крестьянину отгонять саранчу с поля",
+							success: "help"
+						},
+						{
+							id: "ignore",
+							text: "не помогать",
+							success: "ignore"
+						},
+						{
+							id: "cast",
+							text: "использовать заклинание",
+							success: "cast"
+						},
+						{
+							id: "locust",
+							text: "как-то помочь саранче",
+							success: "locust"
+						}
+					]
+				},
+				{
+					id: "help",
+					text: "",
+					script: "GAME.",
+					options: [
+						{
+							id: "ok",
+							text: "Идти дальше"
+						}
+					]
+				},
+				{
+					id: "ignore",
+					text: "",
+					script: "GAME.",
+					options: [
+						{
+							id: "ok",
+							text: "Идти дальше"
+						}
+					]
+				},
+				{
+					id: "cast",
+					text: "",
+					script: "GAME.",
+					options: [
+						{
+							id: "ok",
+							text: "Идти дальше"
+						}
+					]
+				},
+				{
+					id: "locust",
+					text: "",
+					script: "GAME.",
+					options: [
+						{
+							id: "ok",
+							text: "Идти дальше"
+						}
+					]
+				}
+			]
+		},
+		{
+			id: "chapter-1-beggar",
+			title: "Попрошайка",
+			chapters: [ 1 ],
+			cooldowns: {
+				"npc": 2,
+			},
+			steps: [
+				{
+					id: "start",
+					text: "Просит денег.",
+					options: [
+						{
+							id: "help",
+							text: "Помочь",
+							success: "help"
+						},
+						{
+							id: "ignore",
+							text: "не помогать",
+							success: "ignore"
+						},
+						{
+							id: "hit",
+							text: "побить",
+							success: "hit"
+						}
+					]
+				},
+				{
+					id: "help",
+					text: "",
+					script: "GAME.",
+					options: [
+						{
+							id: "ok",
+							text: "Идти дальше"
+						}
+					]
+				},
+				{
+					id: "ignore",
+					text: "",
+					script: "GAME.",
+					options: [
+						{
+							id: "ok",
+							text: "Идти дальше"
+						}
+					]
+				},
+				{
+					id: "hit",
+					text: "",
+					script: "GAME.",
+					options: [
+						{
+							id: "ok",
+							text: "Идти дальше"
+						}
+					]
+				}
+			]
+		},
+		{
+			id: "chapter-1-summer",
+			title: "Лето",
+			chapters: [ 1 ],
+			cooldowns: {
+				"season": 2,
+			},
+			steps: [
+				{
+					id: "start",
+					text: "Лето пришло.",
+					options: [
+						{
+							id: "day",
+							text: "Идти днем, наслаждаясь светом",
+							success: "day"
+						},
+						{
+							id: "night",
+							text: "Подождать ночной прохлады",
+							success: "night"
+						}
+					]
+				},
+				{
+					id: "day",
+					text: "",
+					script: "GAME.",
+					options: [
+						{
+							id: "ok",
+							text: "Идти дальше"
+						}
+					]
+				},
+				{
+					id: "night",
+					text: "",
+					script: "GAME.",
+					options: [
+						{
+							id: "ok",
+							text: "Идти дальше"
+						}
+					]
+				}
+			]
+		},
+		{
+			id: "chapter-1-tavern",
+			title: "Таверна",
+			chapters: [ 1 ],
+			cooldowns: {
+				"location": 2,
+			},
+			steps: [
+				{
+					id: "start",
+					text: "таверна и таверна",
+					options: [
+						{
+							id: "dice",
+							text: "сыграть в кости",
+							success: "dice"
+						},
+						{
+							id: "rumours",
+							text: "поспрашивать о слухах",
+							success: "rumours"
+						},
+						{
+							id: "hit",
+							text: "нарваться на драку",
+							success: "hit"
+						}
+					]
+				},
+				{
+					id: "dice",
+					text: "",
+					script: "GAME.",
+					options: [
+						{
+							id: "ok",
+							text: "Идти дальше"
+						}
+					]
+				},
+				{
+					id: "rumours",
+					text: "",
+					script: "GAME.",
+					options: [
+						{
+							id: "ok",
+							text: "Идти дальше"
+						}
+					]
+				},
+				{
+					id: "hit",
+					text: "",
+					script: "GAME.",
+					options: [
+						{
+							id: "ok",
+							text: "Идти дальше"
+						}
+					]
+				}
+			]
+		},
+		{
+			id: "chapter-1-drought",
+			title: "Засуха",
+			chapters: [ 1 ],
+			cooldowns: {
+				"calamity": 2,
+			},
+			steps: [
+				{
+					id: "start",
+					text: "жарко, пить хочется, колодец почти пересох, бандит допивает воду",
+					options: [
+						{
+							id: "water",
+							text: "отобрать воду",
+							success: "water"
+						},
+						{
+							id: "patience",
+							text: "перетерпеть",
+							success: "patience"
+						},
+						{
+							id: "cast",
+							text: "заклинание дождя",
+							success: "cast"
+						}
+					]
+				},
+				{
+					id: "water",
+					text: "",
+					script: "GAME.",
+					options: [
+						{
+							id: "ok",
+							text: "Идти дальше"
+						}
+					]
+				},
+				{
+					id: "patience",
+					text: "",
+					script: "GAME.",
+					options: [
+						{
+							id: "ok",
+							text: "Идти дальше"
+						}
+					]
+				},
+				{
+					id: "cast",
+					text: "",
+					script: "GAME.",
+					options: [
+						{
+							id: "ok",
+							text: "Идти дальше"
+						}
+					]
+				}
+			]
+		},
+		{
+			id: "chapter-1-dog",
+			title: "Собака",
+			chapters: [ 1 ],
+			cooldowns: {
+				"creature": 2,
+			},
+			steps: [
+				{
+					id: "start",
+					text: "Собака валяется на земле, перегородив дорогу.",
+					options: [
+						{
+							id: "ignore",
+							text: "Пройти мимо",
+							success: "ignore"
+						},
+						{
+							id: "sit",
+							text: "Сесть рядом и поговорить",
+							success: "sit"
+						},
+						{
+							id: "pet",
+							text: "Погладить",
+							success: "pet"
+						},
+						{
+							id: "feed",
+							text: "Кинуть еды",
+							success: "feed"
+						}
+					]
+				},
+				{
+					id: "ignore",
+					text: "",
+					script: "GAME.",
+					options: [
+						{
+							id: "ok",
+							text: "Идти дальше"
+						}
+					]
+				},
+				{
+					id: "sit",
+					text: "",
+					script: "GAME.",
+					options: [
+						{
+							id: "ok",
+							text: "Идти дальше"
+						}
+					]
+				},
+				{
+					id: "pet",
+					text: "",
+					script: "GAME.",
+					options: [
+						{
+							id: "ok",
+							text: "Идти дальше"
+						}
+					]
+				},
+				{
+					id: "feed",
+					text: "",
+					script: "GAME.",
+					options: [
+						{
+							id: "ok",
+							text: "Идти дальше"
+						}
+					]
+				}
+			]
+		},
+		{
+			id: "chapter-1-wind",
+			title: "Ветер",
+			chapters: [ 1 ],
+			cooldowns: {
+				"weather": 2,
+			},
+			steps: [
+				{
+					id: "start",
+					text: "Поднимается сильный ветер и срывает с тебя накидку, унося к реке.",
+					options: [
+						{
+							id: "catch",
+							text: "Догнать",
+							success: "catch"
+						},
+						{
+							id: "ignore",
+							text: "Подставить лицо ветру и насладиться свежестью, отпустив накидку",
+							success: "ignore"
+						}
+					]
+				},
+				{
+					id: "catch",
+					text: "",
+					script: "GAME.",
+					options: [
+						{
+							id: "ok",
+							text: "Идти дальше"
+						}
+					]
+				},
+				{
+					id: "ignore",
+					text: "",
+					script: "GAME.",
+					options: [
+						{
+							id: "ok",
+							text: "Идти дальше"
+						}
+					]
+				}
+			]
+		},
+		{
+			id: "chapter-1-fire",
+			title: "Пожар",
+			chapters: [ 1 ],
+			cooldowns: {
+				"calamity": 2,
+			},
+			steps: [
+				{
+					id: "start",
+					text: "горит поместье",
+					options: [
+						{
+							id: "cast-wind",
+							text: "использовать заклинание ветра",
+							success: "cast-wind"
+						},
+						{
+							id: "cast-rain",
+							text: "использовать заклинание дождя",
+							success: "cast-rain"
+						},
+						{
+							id: "help",
+							text: "помочь тушить",
+							success: "help"
+						},
+						{
+							id: "marauder",
+							text: "подождать, пока сгорит, и обшарить",
+							success: "marauder"
+						},
+						{
+							id: "cast-fire",
+							text: "использовать заклинание огня для усиления пожара",
+							success: "cast-fire"
+						}
+					]
+				},
+				{
+					id: "cast-wind",
+					text: "",
+					script: "GAME.",
+					options: [
+						{
+							id: "ok",
+							text: "Идти дальше"
+						}
+					]
+				},
+				{
+					id: "cast-rain",
+					text: "",
+					script: "GAME.",
+					options: [
+						{
+							id: "ok",
+							text: "Идти дальше"
+						}
+					]
+				},
+				{
+					id: "help",
+					text: "",
+					script: "GAME.",
+					options: [
+						{
+							id: "ok",
+							text: "Идти дальше"
+						}
+					]
+				},
+				{
+					id: "marauder",
+					text: "",
+					script: "GAME.",
+					options: [
+						{
+							id: "ok",
+							text: "Идти дальше"
+						}
+					]
+				},
+				{
+					id: "cast-fire",
+					text: "",
+					script: "GAME.",
+					options: [
+						{
+							id: "ok",
+							text: "Идти дальше"
+						}
+					]
+				}
+			]
+		},
+		{
+			id: "chapter-1-merchant",
 			title: "Бродячий торговец",
 			chapters: [ 1 ],
+			requirement: false,
 			cooldowns: {
 				"npc": 2
 			},
@@ -288,6 +1601,7 @@ const MODULE = {
 			id: "chapter-1-swamp",
 			title: "Топи",
 			chapters: [ 1 ],
+			requirement: false,
 			cooldowns: {
 				"locations": 2
 			},
@@ -518,6 +1832,41 @@ const MODULE = {
 					cooldown: 0,
 					min: 1,
 					max: 2
+				}
+			]
+		},
+		{
+			id: "dagger-0",
+			name: "rusty dagger",
+			description: "Кинжал. Как оружие - стоит найти что-то получше. Но можно кинуть во врага перед боем.",
+			actions: [
+				{
+					id: "dagger-throw",
+					attack: true,
+					name: "Кинуть кинжал",
+					attackText: "Ты швыряешь кинжал во врага...",
+					successText: "Отличный бросок!",
+					cooldown: 1,
+					min: 1,
+					max: 4
+				}
+			]
+		},
+		{
+			id: "pet-cat",
+			name: "Вредный котик",
+			description: "Очень вредный, шипучий и кусачий котик.",
+			actions: [
+				{
+					id: "dagger-throw",
+					attack: true,
+					name: "Кинуть котика",
+					attackText: "Ты кидаешь котика во врага...",
+					successText: "Котик вцепляется когтями во врага! (но тебе очень стыдно)",
+					cooldown: 1,
+					min: 1,
+					max: 5,
+					onSuccess: "GAME.character.state.karma -= 1;"
 				}
 			]
 		},
