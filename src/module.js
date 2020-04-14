@@ -15,7 +15,7 @@ const MODULE = {
 					max: 10,
 					level: 10
 				},
-				money: 5,
+				money: 0,
 				karma: 0,
 				fame: 0
 			},
@@ -26,7 +26,9 @@ const MODULE = {
 			values: {}
 		},
 		cooldowns: {
-			cards: {},
+			cards: {
+				"chapter-1-finish": 13 // TODO Check if this is OK
+			},
 			actions: {}
 		},
 		cardId: "chapter-1-start",
@@ -178,19 +180,20 @@ const MODULE = {
 		},
 		{
 			id: "chapter-1-finish",
-			title: "Поглощение ядра",
+			title: "Нашел!",
 			chapters: [ 1 ],
-			requirement: "GAME.character.inventory.count('path-to-datong') >= 5;",
+			cooldowns: {
+				"chapter-1-finish": 1
+			},
 			steps: [
 				{
 					id: "start",
-					text: "Ядро убитого тобой монстра - ровно то, чего тебе не хватало, чтобы начать культивацию!",
+					text: "Ты нашел город и культиватора!",
 					options: [
 						{
 							id: "start",
-							text: "Проглотить ядро...",
-							chapterFinish: true,
-							script: "GAME.character.inventory.remove('monster-core-4');"
+							text: "Поприветствовать и напомнить про обещание",
+							chapterFinish: true
 						}
 					]
 				}
@@ -312,7 +315,7 @@ const MODULE = {
 							requirement: "GAME.character.state.satiation.level < GAME.character.state.satiation.max",
 							check: "GAME.tryBuyFood(1, 1)",
 							success: "buy-success",
-							failure: "buy-failure-food"
+							failure: "buy-failure"
 						},
 						{
 							id: "dagger",
@@ -339,7 +342,7 @@ const MODULE = {
 							requirement: "GAME.character.state.satiation.level < GAME.character.state.satiation.max",
 							check: "GAME.tryBuyFood(1, 1)",
 							success: "buy-success",
-							failure: "buy-failure-food"
+							failure: "buy-failure"
 						},
 						{
 							id: "dagger",
