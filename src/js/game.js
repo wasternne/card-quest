@@ -77,9 +77,9 @@ class Game {
 			if (!this.cooldowns.cards.hasOwnProperty(c)) continue;
 			this.cooldowns.cards[c]--;
 		}
-		for (let c in this.cooldowns.items) {
-			if (!this.cooldowns.items.hasOwnProperty(c)) continue;
-			this.cooldowns.items[c]--;
+		for (let c in this.cooldowns.actions) {
+			if (!this.cooldowns.actions.hasOwnProperty(c)) continue;
+			this.cooldowns.actions[c]--;
 		}
 	}
 
@@ -237,23 +237,25 @@ class Game {
 		return cd > 0 ? cd : 0;
 	}
 
-	tryBuy(itemId, cost) {
+	tryPay(cost) {
 		if (this.character.state.money < cost) {
 			return false;
 		}
 		this.character.state.money -= cost;
+		return true;
+	}
+
+	tryBuy(itemId, cost) {
+		if (!this.tryPay(cost)) return false;
 		this.character.inventory.add(itemId, 1);
 		return true;
 	}
 
 	tryBuyFood(amount, cost) {
-		if (this.character.state.money < cost) {
-			return false;
-		}
 		if (this.character.state.satiation.level >= this.character.state.satiation.max) {
 			return false;
 		}
-		this.character.state.money -= cost;
+		if (!this.tryPay(cost)) return false;
 		this.character.state.satiation.level += amount;
 		return true;
 	}

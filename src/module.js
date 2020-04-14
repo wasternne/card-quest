@@ -220,6 +220,7 @@ const MODULE = {
 						{
 							id: "rob",
 							text: "ограбить",
+							script: "GAME.character.state.karma -= 3;",
 							success: "rob"
 						}
 					]
@@ -253,9 +254,8 @@ const MODULE = {
 				{
 					id: "victory",
 					text: "Торговец падает бездыханным. Как голодный зверь, ты запихиваешь в себя всю его еду и уходишь, прихватив с собой золото торговца и единственный ценный товар - неплохой кинжал.",
-					script: "GAME.character.state.karma -= 3;" +
-						"GAME.character.state.satiation.level = GAME.character.state.satiation.max;" +
-						"GAME.character.state.karma += 3;" +
+					script: "GAME.character.state.satiation.level = GAME.character.state.satiation.max;" +
+						"GAME.character.state.money += 3;" +
 						"GAME.character.inventory.add('dagger-0');",
 					options: [
 						{
@@ -285,7 +285,7 @@ const MODULE = {
 							requirement: "GAME.character.state.satiation.level < GAME.character.state.satiation.max",
 							check: "GAME.tryBuyFood(1, 1)",
 							success: "buy-success",
-							failure: "buy-failure-food"
+							failure: "buy-failure"
 						},
 						{
 							id: "dagger",
@@ -382,7 +382,8 @@ const MODULE = {
 						},
 						{
 							id: "kick",
-							text: "Пнуть котика",
+							text: "Съесть котика",
+							script: "GAME.character.state.karma -= 2;",
 							success: "kick"
 						},
 						{
@@ -405,7 +406,9 @@ const MODULE = {
 				{
 					id: "get-pet",
 					text: "Ты делишься с котиком частью своей пищи. Котик хочет еще! Теперь он не отстанет от тебя.",
-					script: "GAME.character.state.satiation.level -= 1; GAME.character.inventory.add('pet-cat');",
+					script: "GAME.character.state.satiation.level -= 1;" +
+						"GAME.character.state.karma ++;" +
+						"GAME.character.inventory.add('pet-cat');",
 					options: [
 						{
 							id: "finish",
@@ -435,8 +438,7 @@ const MODULE = {
 				{
 					id: "victory",
 					text: "Ты пожираешь тушку котика, стараясь не обращать внимание на муки совести.",
-					script: "GAME.character.state.karma -= 2;" +
-						"GAME.satiate(1);",
+					script: "GAME.satiate(1);",
 					options: [
 						{
 							id: "buy",
@@ -666,6 +668,7 @@ const MODULE = {
 						},
 						{
 							id: "cast",
+							requirement: "",// TODO Check a specific spell availability
 							text: "показать чудо (заклинание) и переубедить его в свою пользу",
 							success: "cast"
 						}
@@ -760,7 +763,8 @@ const MODULE = {
 				{
 					id: "help",
 					text: "Признаешь его правоту и даешь денег. Чувствуешь, что сделал полнейшую фигню.",
-					script: "GAME.character.state.karma --; GAME.character.state.money --;",
+					script: "GAME.character.state.karma --;" +
+						"GAME.character.state.money --;",
 					options: [
 						{
 							id: "ok",
@@ -855,7 +859,7 @@ const MODULE = {
 				{
 					id: "thief-defeat",
 					text: "Пока вы с вором дрались, подбежала стража и накостыляла (только ему, к счастью). Тебя же просто поблагодарили.",
-					script: "GAME.character.state.health = 1; GAME.character.state.karma ++;",
+					script: "GAME.character.state.health.level = 1;",
 					options: [
 						{
 							id: "ok",
@@ -903,6 +907,7 @@ const MODULE = {
 		{
 			id: "chapter-1-guard",
 			title: "Стражник",
+			requirement: "GAME.character.state.karma < 0",
 			chapters: [ 1 ],
 			cooldowns: {
 				"npc": 2,
@@ -925,36 +930,74 @@ const MODULE = {
 						{
 							id: "bribe",
 							text: "Подкупить",
+							requirement: "GAME.character.state.money >= 1",
 							success: "bribe"
 						}
 					]
 				},
 				{
 					id: "resist",
-					text: "",
-					script: "GAME.",
+					enemy: {
+						name: "Стражник",
+						health: { max: 7, level: 7 },
+						introText: "Оглядевшись и убедившись, что свидетелей нет, ты атакуешь...",
+						success: "victory",
+						failure: "defeat",
+						actions: [
+							{
+								attack: true,
+								attackText: "Стражник лупит тебя мечом...",
+								successText: "А-а-а, больно!",
+								min: 1,
+								max: 3
+							},
+							{
+								attack: false,
+								attackText: "Стражник грамотно парирует каждый твой удар...",
+								successText: "Защиту стражника на удивление трудно пробить.",
+								min: 1,
+								max: 4
+							}
+						]
+					}
+				},
+				{
+					id: "victory",
+					text: "Присев на корточки возле поверженного стражника, ты объясняешь ему, что он обознался - хотя и нет уверенности, что он тебя слышит.",
 					options: [
 						{
 							id: "ok",
 							text: "Идти дальше"
+						}
+					]
+				},
+				{
+					id: "defeat",
+					text: "Убит при попытке сопротивления.",
+					options: [
+						{
+							id: "ok",
+							death: true,
+							text: "Перерождение"
 						}
 					]
 				},
 				{
 					id: "yield",
-					text: "",
-					script: "GAME.",
+					text: "Остаток дня ты проводишь на допросе, а остаток жизни - в тюрьме.",
+					script: "GAME.character.state.karma += 1;",
 					options: [
 						{
 							id: "ok",
-							text: "Идти дальше"
+							death: true,
+							text: "Перерождение"
 						}
 					]
 				},
 				{
 					id: "bribe",
-					text: "",
-					script: "GAME.",
+					text: "Вы со стражником договариваетесь, что он тебя просто не заметил и минуту назад вы мирно разминулись.",
+					script: "GAME.character.state.money --;",
 					options: [
 						{
 							id: "ok",
@@ -990,18 +1033,14 @@ const MODULE = {
 							id: "cast",
 							text: "использовать заклинание",
 							success: "cast"
-						},
-						{
-							id: "locust",
-							text: "как-то помочь саранче",
-							success: "locust"
 						}
 					]
 				},
 				{
 					id: "help",
-					text: "",
-					script: "GAME.",
+					text: "До вечера вы бегаете и отгоняете саранчу с грядок... Саранча не против - она просто переходит к соседу. Крестьянин благодарен, но удивлен, и отблагодарить ничем не может.",
+					// TODO Можно ли саранчу ловить и есть?
+					script: "GAME.character.state.satiation.level --;",
 					options: [
 						{
 							id: "ok",
@@ -1011,8 +1050,7 @@ const MODULE = {
 				},
 				{
 					id: "ignore",
-					text: "",
-					script: "GAME.",
+					text: "Ловить саранчу - затея безнадежная. Отгонять - тоже. Ты просто идешь мимо.",
 					options: [
 						{
 							id: "ok",
@@ -1022,19 +1060,8 @@ const MODULE = {
 				},
 				{
 					id: "cast",
-					text: "",
-					script: "GAME.",
-					options: [
-						{
-							id: "ok",
-							text: "Идти дальше"
-						}
-					]
-				},
-				{
-					id: "locust",
-					text: "",
-					script: "GAME.",
+					text: "Ты кастуешь какое-то заклинание ветра, и саранчу сдувает. Благодарный (и шокированный) крестьянин уговаривает тебя остаться на обед.",
+					script: "GAME.satiate(1);",
 					options: [
 						{
 							id: "ok",
@@ -1059,6 +1086,7 @@ const MODULE = {
 						{
 							id: "help",
 							text: "Помочь",
+							requirement: "GAME.character.state.money >= 1",
 							success: "help"
 						},
 						{
@@ -1069,14 +1097,16 @@ const MODULE = {
 						{
 							id: "hit",
 							text: "побить",
+							script: "GAME.character.state.karma -= 2;",
 							success: "hit"
 						}
 					]
 				},
 				{
 					id: "help",
-					text: "",
-					script: "GAME.",
+					text: "Попрошайка очень благодарен.",
+					script: "GAME.character.state.karma ++;" +
+						"GAME.character.state.money --;",
 					options: [
 						{
 							id: "ok",
@@ -1086,8 +1116,7 @@ const MODULE = {
 				},
 				{
 					id: "ignore",
-					text: "",
-					script: "GAME.",
+					text: "Попрошайка еще долго плетется за тобой, но твоя воля сильна.",
 					options: [
 						{
 							id: "ok",
@@ -1096,15 +1125,51 @@ const MODULE = {
 					]
 				},
 				{
-					id: "hit",
-					text: "",
-					script: "GAME.",
+					id: "victory",
+					text: "Ты избавляешь попрошайку от страданий, нанося ему последний удар.",
 					options: [
 						{
 							id: "ok",
 							text: "Идти дальше"
 						}
 					]
+				},
+				{
+					id: "defeat",
+					text: "Попрошайка обшаривает твои карманы. А потом, заметив, что ты еще дышишь, добивает тебя.",
+					options: [
+						{
+							id: "ok",
+							death: true,
+							text: "Перерождение"
+						}
+					]
+				},
+				{
+					id: "hit",
+					enemy: {
+						name: "Попрошайка",
+						health: { max: 3, level: 3 },
+						introText: "Ты решаешь избавить беднягу от голода и страданий.",
+						success: "victory",
+						failure: "defeat",
+						actions: [
+							{
+								attack: true,
+								attackText: "Попрошайка лупит тебя клюкой...",
+								successText: "Клюка удачно достигает цели!",
+								min: 1,
+								max: 2
+							},
+							{
+								attack: false,
+								attackText: "С воплями попрошайка пускается наутек...",
+								successText: "А он быстро бегает.",
+								min: 1,
+								max: 3
+							}
+						]
+					}
 				}
 			]
 		},
@@ -1134,8 +1199,9 @@ const MODULE = {
 				},
 				{
 					id: "day",
-					text: "",
-					script: "GAME.",
+					text: "Все-таки полезнее днем ходить, а ночью спать.",
+					script: "GAME.character.state.health.max++;" +
+						"GAME.character.state.health.level++;",
 					options: [
 						{
 							id: "ok",
@@ -1145,8 +1211,9 @@ const MODULE = {
 				},
 				{
 					id: "night",
-					text: "",
-					script: "GAME.",
+					text: "Ночью передвигаться проще, т. к. не мешает жара.",
+					script: "GAME.character.state.satiation.max++;" +
+						"GAME.character.state.satiation.level++;",
 					options: [
 						{
 							id: "ok",
@@ -1171,24 +1238,93 @@ const MODULE = {
 						{
 							id: "dice",
 							text: "сыграть в кости",
-							success: "dice"
+							check: "Math.random() > 0.5",
+							failure: "dice-failure",
+							success: "dice-success"
 						},
 						{
-							id: "rumours",
-							text: "поспрашивать о слухах",
-							success: "rumours"
-						},
-						{
-							id: "hit",
-							text: "нарваться на драку",
-							success: "hit"
+							id: "stay",
+							text: "остановиться на ночь (3з)",
+							check: "tryPay(3);",
+							success: "stay",
+							failure: "failure"
 						}
 					]
 				},
 				{
-					id: "dice",
-					text: "",
-					script: "GAME.",
+					id: "dice-success",
+					text: "Победа! Расстроенный соперник все же отдает тебе твой выигрыш, но больше играть сегодня не собирается.",
+					script: "GAME.character.state.money ++;",
+					options: [
+						{
+							id: "ok",
+							text: "Уйти, пока не побили"
+						},
+						{
+							id: "stay",
+							text: "остановиться на ночь (3з)",
+							check: "tryPay(3);",
+							success: "stay",
+							failure: "failure"
+						}
+					]
+				},
+				{
+					id: "dice-failure",
+					text: "Ты проигрываешь, и с тебя требуют 1з.",
+					script: "GAME.character.state.money --;",
+					options: [
+						{
+							id: "pay",
+							requirement: "GAME.character.state.money >= 1",
+							script: "GAME.character.state.money --;",
+							text: "Заплатить 1з и уйти"
+						},
+						{
+							id: "stay",
+							text: "Заплатить (1з), а потом остановиться на ночь (3з)",
+							requirement: "GAME.character.state.money >= 4",
+							script: "GAME.character.state.money -= 4;",
+							success: "stay",
+						},
+						{
+							id: "ok",
+							text: "Отказаться платить",
+							success: "fight"
+						}
+					]
+				},
+				{
+					id: "fight",
+					enemy: {
+						name: "Игрок",
+						health: { max: 10, level: 10 },
+						introText: "Гигантский спрут вылезает из болота!",
+						success: "victory",
+						failure: "defeat",
+						actions: [
+							{
+								attack: true,
+								attackText: "В тебя летит бутылка!",
+								successText: "Бутылка разбивается об твой лоб!",
+								min: 1,
+								max: 4
+							},
+							{
+								attack: false,
+								attackText: "Соперник замахивается...",
+								successText: "...кажется, тебе что-то сломали.",
+								min: 1,
+								max: 2
+							}
+						]
+					},
+
+				},
+				{
+					id: "victory",
+					text: "Ты уходишь, не заплатив.",
+					script: "GAME.character.state.karma --;",
 					options: [
 						{
 							id: "ok",
@@ -1197,20 +1333,23 @@ const MODULE = {
 					]
 				},
 				{
-					id: "rumours",
-					text: "",
-					script: "GAME.",
+					id: "defeat",
+					text: "Изверги убеждаются в том, что тебе в самом деле нечем платить. Поэтому ты платишь здоровьем.",
+					script: "GAME.character.state.money = 0;" +
+						"GAME.character.state.health.level = 1;" +
+						"GAME.character.state.health.max --;",
 					options: [
 						{
 							id: "ok",
-							text: "Идти дальше"
+							text: "Ковылять дальше"
 						}
 					]
 				},
 				{
-					id: "hit",
-					text: "",
-					script: "GAME.",
+					id: "stay",
+					text: "Ты останавливаешься на ночь. Хорошо высыпаешься, да и кормят неплохо. Когда просыпаешься, игроков тут уже нет.",
+					script: "GAME.character.state.health.level = GAME.character.state.health.max;" +
+						"GAME.character.state.satiation.level = GAME.character.state.satiation.max;",
 					options: [
 						{
 							id: "ok",
@@ -1230,7 +1369,7 @@ const MODULE = {
 			steps: [
 				{
 					id: "start",
-					text: "жарко, пить хочется, колодец почти пересох, бандит допивает воду",
+					text: "жарко, пить хочется, колодец почти пересох, бандит допивает воду и никому не дает (только за деньги)",
 					options: [
 						{
 							id: "water",
@@ -1243,7 +1382,14 @@ const MODULE = {
 							success: "patience"
 						},
 						{
+							id: "pay",
+							text: "купить воды",
+							requirement: "GAME.character.state.money >= 1",
+							success: "pay"
+						},
+						{
 							id: "cast",
+							requirement: true, // TODO: Check the spell's availability
 							text: "заклинание дождя",
 							success: "cast"
 						}
@@ -1251,8 +1397,58 @@ const MODULE = {
 				},
 				{
 					id: "water",
-					text: "",
-					script: "GAME.",
+					script: "GAME.character.state.karma ++;", // TODO Add possibility to hijack his business and earn a bit?
+					enemy: {
+						name: "Разбойник",
+						health: { max: 9, level: 9 },
+						introText: "Да начнется битва за воду!",
+						success: "victory",
+						failure: "defeat",
+						actions: [
+							{
+								attack: true,
+								attackText: "Разбойник кидает в тебя камнем!",
+								successText: "Камень прилетает прямо в лоб!",
+								min: 1,
+								max: 3
+							},
+							{
+								attack: false,
+								attackText: "Разбойник пытается увернуться...",
+								successText: "Ты промахиваешься.",
+								min: 1,
+								max: 3
+							}
+						]
+					},
+				},
+				{
+					id: "victory",
+					text: "Ты обыскиваешь разбойника и забираешь все его нечестно заработанные деньги.",
+					script: "GAME.character.state.money ++;",
+					options: [
+						{
+							id: "ok",
+							text: "Идти дальше"
+						}
+					]
+				},
+				{
+					id: "defeat",
+					text: "Разбойник спокойно перерезает тебе гло...",
+					options: [
+						{
+							id: "ok",
+							death: true,
+							text: "Перерождение"
+						}
+					]
+				},
+				{
+					id: "pay",
+					text: "О да-а! Вода-а!",
+					script: "GAME.satiate(1);" +
+						"GAME.character.state.money --;",
 					options: [
 						{
 							id: "ok",
@@ -1262,8 +1458,8 @@ const MODULE = {
 				},
 				{
 					id: "patience",
-					text: "",
-					script: "GAME.",
+					text: "Ты решаешь, что проживешь какое-то время и без воды.",
+					script: "GAME.character.state.satiation.level --;",
 					options: [
 						{
 							id: "ok",
@@ -1273,8 +1469,9 @@ const MODULE = {
 				},
 				{
 					id: "cast",
-					text: "",
-					script: "GAME.",
+					text: "Ты хорошо потрудился и устал, но таки вызвал ливень. Колодец снова полон!",
+					script: "GAME.character.state.satiation.level --;" +
+						"GAME.character.state.karma ++;",
 					options: [
 						{
 							id: "ok",
@@ -1320,41 +1517,72 @@ const MODULE = {
 				},
 				{
 					id: "ignore",
-					text: "",
-					script: "GAME.",
+					text: "Ты осторожно проходишь мимо...", // TODO Add some spice and tension! Or some comic dialog with the dog.
+					options: [
+						{
+							id: "ignore",
+							text: "Пойти дальше",
+						}
+					]
+				},
+				{
+					id: "victory",
+					text: "Ты отогнал собаку.",
 					options: [
 						{
 							id: "ok",
+							text: "Идти дальше"
+						}
+					]
+				},
+				{
+					id: "defeat",
+					text: "Собака вцепляется тебе в глотку...",
+					options: [
+						{
+							id: "ok",
+							death: true,
 							text: "Идти дальше"
 						}
 					]
 				},
 				{
 					id: "sit",
-					text: "",
-					script: "GAME.",
+					text: "Ты присаживаешься рядом и начинаешь разговор. Собака в шоке. Ты тщательно изучаешь ее реакции на твои тон, слова и жесты.",
+					script: "GAME.character.state.energy.max ++;",
 					options: [
 						{
 							id: "ok",
-							text: "Идти дальше"
+							text: "Отстать от бедного животного и идти дальше."
 						}
 					]
 				},
 				{
 					id: "pet",
-					text: "",
-					script: "GAME.",
-					options: [
-						{
-							id: "ok",
-							text: "Идти дальше"
-						}
-					]
+					enemy: {
+						name: "Собака",
+						health: { max: 4, level: 3 },
+						introText: "Как только ты протягиваешь руку, собака кидается на тебя с лаем! (а чего ты ожидал?)",
+						success: "victory",
+						failure: "defeat",
+						actions: [
+							{
+								attack: true,
+								attackText: "Собака кидается на тебя с рычанием!!",
+								successText: "Ай-й!",
+								min: 1,
+								max: 3
+							}
+						]
+					}
 				},
 				{
 					id: "feed",
-					text: "",
-					script: "GAME.",
+					text: "Ты кормишь собаку, даже зная, что тебе самому может вскоре не хватить еды. Собака ценит твою доброту и присоединяется!",
+					script: "GAME.character.state.satiation.level --;" +
+						"GAME.character.state.karma ++;" +
+						"GAME.character.state.satiation.max --;" +// Yes, it's constant effect!
+						"GAME.character.inventory.add('pet-dog');",
 					options: [
 						{
 							id: "ok",
@@ -1382,6 +1610,12 @@ const MODULE = {
 							success: "catch"
 						},
 						{
+							id: "cast-wind",
+							text: "Приказать ветру развернуться",
+							requirement: true, // TODO
+							success: "cast-wind"
+						},
+						{
 							id: "ignore",
 							text: "Подставить лицо ветру и насладиться свежестью, отпустив накидку",
 							success: "ignore"
@@ -1390,8 +1624,18 @@ const MODULE = {
 				},
 				{
 					id: "catch",
-					text: "",
-					script: "GAME.",
+					text: "Ты ловишь накидку уже стоя по колено в воде. Замерз, устал, но хоть поймал.",
+					script: "GAME.character.state.satiation.level --;",
+					options: [
+						{
+							id: "ok",
+							text: "Идти дальше"
+						}
+					]
+				},
+				{
+					id: "cast-wind",
+					text: "Успешно.",
 					options: [
 						{
 							id: "ok",
@@ -1401,8 +1645,8 @@ const MODULE = {
 				},
 				{
 					id: "ignore",
-					text: "",
-					script: "GAME.",
+					text: "Поэтично, но ты простыл (а чего ты хотел?). Ап-чхи! И вообще теперь все время мерзнешь. Ты еще проклянешь этот момент помутнения сознания.",
+					script: "GAME.character.state.health.max --;",
 					options: [
 						{
 							id: "ok",
@@ -1441,20 +1685,14 @@ const MODULE = {
 						},
 						{
 							id: "marauder",
-							text: "подождать, пока сгорит, и обшарить",
+							text: "украсть из соседнего дома мешок риса",
 							success: "marauder"
-						},
-						{
-							id: "cast-fire",
-							text: "использовать заклинание огня для усиления пожара",
-							success: "cast-fire"
 						}
 					]
 				},
 				{
 					id: "cast-wind",
-					text: "",
-					script: "GAME.",
+					text: "Ты пытаешься задуть огонь, но он только разгорается еще сильнее!",
 					options: [
 						{
 							id: "ok",
@@ -1464,8 +1702,8 @@ const MODULE = {
 				},
 				{
 					id: "cast-rain",
-					text: "",
-					script: "GAME.",
+					text: "Ты вызываешь дождь.",
+					script: "GAME.character.state.karma ++;",
 					options: [
 						{
 							id: "ok",
@@ -1475,8 +1713,9 @@ const MODULE = {
 				},
 				{
 					id: "help",
-					text: "",
-					script: "GAME.",
+					text: "Ты помогаешь как можешь, и очень устаешь - но доволен собой.",
+					script: "GAME.character.state.satiation.level --;" +
+						"GAME.character.state.karma ++;",
 					options: [
 						{
 							id: "ok",
@@ -1486,19 +1725,9 @@ const MODULE = {
 				},
 				{
 					id: "marauder",
-					text: "",
-					script: "GAME.",
-					options: [
-						{
-							id: "ok",
-							text: "Идти дальше"
-						}
-					]
-				},
-				{
-					id: "cast-fire",
-					text: "",
-					script: "GAME.",
+					text: "Пока жители тушат пожар, ты утаскиваешь из соседнего дома мешок риса.",
+					script: "GAME.satiate(1);" +
+						"GAME.character.state.karma --;",
 					options: [
 						{
 							id: "ok",
@@ -1858,7 +2087,7 @@ const MODULE = {
 			description: "Очень вредный, шипучий и кусачий котик.",
 			actions: [
 				{
-					id: "dagger-throw",
+					id: "cat-throw",
 					attack: true,
 					name: "Кинуть котика",
 					attackText: "Ты кидаешь котика во врага...",
@@ -1867,6 +2096,23 @@ const MODULE = {
 					min: 1,
 					max: 5,
 					onSuccess: "GAME.character.state.karma -= 1;"
+				}
+			]
+		},
+		{
+			id: "pet-dog",
+			name: "Пес",
+			description: "Осторожно: злая собака!",
+			actions: [
+				{
+					id: "dog-attack",
+					attack: true,
+					name: "Спустить пса",
+					attackText: "Ты отпускаешь веревку...",
+					successText: "Пес кидается на врага!",
+					cooldown: 1,
+					min: 1,
+					max: 5
 				}
 			]
 		},
