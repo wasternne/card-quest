@@ -31,7 +31,7 @@ class Battle {
 			GAME.cooldowns.actions[characterAction.id] = characterAction.cooldown;
 		}
 
-		if (characterAction.consume) {
+		if (item !== null && characterAction.consume) {
 			GAME.character.inventory.remove(item.id);
 		}
 

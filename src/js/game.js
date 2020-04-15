@@ -151,6 +151,7 @@ class Game {
 			return;
 		}
 
+		let hasOptions = false;
 		for (let itemId in this.character.inventory.items) {
 			if (!this.character.inventory.items.hasOwnProperty(itemId)) continue;
 			const item = LIBRARY.items[itemId];
@@ -159,7 +160,11 @@ class Game {
 				let energyEnough = action.energy <= this.character.state.energy.level;
 				let cooldownReady = this.remainingActionCooldown(action.id) <= 0;
 				UI.addFightOption(energyEnough && cooldownReady, item, action, this.battle);
+				hasOptions |= energyEnough && cooldownReady;
 			}
+		}
+		if (!hasOptions) {
+			UI.addFightOption(true, null, LIBRARY.defaultAction, this.battle);
 		}
 	}
 
@@ -245,9 +250,9 @@ class Game {
 		return true;
 	}
 
-	tryBuy(itemId, cost) {
+	tryBuy(itemId, cost, amount = 1) {
 		if (!this.tryPay(cost)) return false;
-		this.character.inventory.add(itemId, 1);
+		this.character.inventory.add(itemId, amount);
 		return true;
 	}
 
@@ -257,6 +262,9 @@ class Game {
 		}
 		if (!this.tryPay(cost)) return false;
 		this.character.state.satiation.level += amount;
+		if (this.character.state.satiation.level > this.character.state.satiation.max) {
+			this.character.state.satiation.level = this.character.state.satiation.max;
+		}
 		return true;
 	}
 

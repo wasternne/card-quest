@@ -8,6 +8,7 @@ class Library {
 		this.items = {};
 		data.items.forEach(item => this.items[item.id] = new Item(item));
 		this.initialSave = data.initialSave;
+		this.defaultAction = new Action(data.defaultAction);
 	}
 
 	deck(chapter) {

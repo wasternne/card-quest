@@ -37,7 +37,7 @@ class UI {
 		elOptionName.textContent = action.name;
 		elOption.appendChild(elOptionName);
 
-		if (action.consume && showCount) {
+		if (item !== null && action.consume && showCount) {
 			let elOptionCount = document.createElement("div");
 			elOptionCount.className = "fight-option-cost";
 			elOptionCount.textContent = GAME.character.inventory.count(item.id);

@@ -20,7 +20,8 @@ const MODULE = {
 				fame: 0
 			},
 			inventory: {
-				"sword-1": 1
+				"bow-0": 1,
+				"dagger-0": 1
 			},
 			relations: {},
 			values: {}
@@ -34,7 +35,29 @@ const MODULE = {
 		cardId: "chapter-1-start",
 		stepId: "start"
 	},
+	defaultAction: {
+		id: "fist-hit",
+		attack: true,
+		name: "Удар кулаком",
+		attackText: "Ты пытаешься ударить врага...",
+		successText: "Противник не успевает защититься!",
+		cooldown: 0,
+		min: 1,
+		max: 2
+	},
 	cards: [
+		{
+			id: "chapter-2-start",
+			title: "Глава 2",
+			chapters: [ 2 ],
+			chapterStart: true,
+			steps: [
+				{
+					id: "start",
+					text: "Привет! Это автор. Прошу прощения, но вторая глава еще не готова."
+				}
+			]
+		},
 		{
 			id: "chapter-1-start",
 			title: "Начало пути",
@@ -149,57 +172,6 @@ const MODULE = {
 			]
 		},
 		{
-			id: "chapter-2-start",
-			title: "Глава 2",
-			chapters: [ 2 ],
-			chapterStart: true,
-			steps: [
-				{
-					id: "start",
-					text: "Много дней ты проводишь в непрерывной медитации, переваривая ядро монстра. Но наконец настает время продолжить путь!",
-					options: [
-						{
-							id: "start",
-							text: "Встать"
-						}
-					]
-				}
-			]
-		},
-		{
-			id: "chapter-2-end",
-			title: "Победа",
-			chapters: [ 2 ],
-			steps: [
-				{
-					id: "start",
-					text: "Лишь сейчас ты понимаешь: путь завершен. Этот мир слишком мал. Ты достиг всего, чего в нем можно достичь.",
-					options: []
-				}
-			]
-		},
-		{
-			id: "chapter-1-finish",
-			title: "Нашел!",
-			chapters: [ 1 ],
-			cooldowns: {
-				"chapter-1-finish": 1
-			},
-			steps: [
-				{
-					id: "start",
-					text: "Ты нашел город и культиватора!",
-					options: [
-						{
-							id: "start",
-							text: "Поприветствовать и напомнить про обещание",
-							chapterFinish: true
-						}
-					]
-				}
-			]
-		},
-		{
 			id: "chapter-1-merchant",
 			title: "Торговец",
 			chapters: [ 1 ],
@@ -209,22 +181,53 @@ const MODULE = {
 			steps: [
 				{
 					id: "start",
-					text: "Предлагает закупиться зельями.",
+					text: "Ты бодро шагаешь по дороге на Датонг, когда сзади раздается стук копыт, перекаты колес и чей-то оклик. Обернувшись, ты видишь повозку странствующего торговца.",
 					options: [
 						{
 							id: "buy",
-							text: "Взглянуть на товары",
+							text: "Взглянуть на товар",
 							success: "assortment"
 						},
 						{
 							id: "ignore",
-							text: "Попрощаться"
+							text: "Пожелать удачи и попрощаться"
 						},
 						{
 							id: "rob",
-							text: "ограбить",
+							text: "Ограбить",
 							script: "GAME.character.state.karma -= 3;",
 							success: "rob"
+						},
+						{
+							id: "ask",
+							requirement: "GAME.character.state.money >= 1;",
+							text: "Попросить подвезти (1з)"
+						}
+					]
+				},
+				{
+					id: "index",
+					text: "\"По весне торговля хорошо идет,\" - разводит руками торговец, - \"продал все, что хотел, и вот - возвращаюсь домой почти порожним.\"",
+					options: [
+						{
+							id: "buy",
+							text: "Взглянуть на товар",
+							success: "assortment"
+						},
+						{
+							id: "ignore",
+							text: "Пожелать удачи и попрощаться"
+						},
+						{
+							id: "rob",
+							text: "Ограбить",
+							script: "GAME.character.state.karma -= 3;",
+							success: "rob"
+						},
+						{
+							id: "ask",
+							requirement: "GAME.character.state.money >= 1;",
+							text: "Попросить подвезти (1з)"
 						}
 					]
 				},
@@ -239,31 +242,57 @@ const MODULE = {
 						actions: [
 							{
 								attack: true,
-								attackText: "Торговец кидает в тебя каким-то кувшином!",
-								successText: "Кувшин разбивается об твой лоб, и тебя окатывает волна вина!",
+								attackText: "Торговец кидает в тебя каким-то кувшином...",
+								successText: "Кувшин разбивается об твой лоб!",
 								min: 1,
 								max: 3
+							},
+							{
+								attack: true,
+								attackText: "Лошадь торговца брыкается.",
+								successText: "Копыто лошади сбивает тебя с ног!",
+								min: 1,
+								max: 4
+							},
+							{
+								attack: true,
+								attackText: "Лошадь торговца пытается тебя укусить...",
+								successText: "Зубы лошади впиваются тебе в плечо!",
+								min: 1,
+								max: 4
 							},
 							{
 								attack: false,
 								attackText: "Торговец зовет на помощь и пытается убежать...",
 								successText: "Торговец уворачивается от твоего удара!",
 								min: 1,
-								max: 2
+								max: 3
 							}
 						]
 					},
 				},
 				{
 					id: "victory",
-					text: "Торговец падает бездыханным. Как голодный зверь, ты запихиваешь в себя всю его еду и уходишь, прихватив с собой золото торговца и единственный ценный товар - неплохой кинжал.",
+					text: "Торговец падает бездыханным. Ты роешься в его вещах, но, кроме денег, находишь только пачку стрел и немного риса.",
 					script: "GAME.character.state.satiation.level = GAME.character.state.satiation.max;" +
 						"GAME.character.state.money += 3;" +
-						"GAME.character.inventory.add('dagger-0');",
+						"GAME.character.inventory.add('arrow-0', 5);",
 					options: [
 						{
 							id: "buy",
 							text: "Идти дальше"
+						}
+					]
+				},
+				{
+					id: "ask",
+					text: "Торговец соглашается подвезти тебя за символическую плату. Какое-то время ты отдыхаешь и наслаждаешься интересной беседой, но к вечеру ваши дороги расходятся.",
+					script: "GAME.character.state.money --;" +
+						"GAME.satiate(1);",
+					options: [
+						{
+							id: "buy",
+							text: "Попрощаться и слезть с повозки"
 						}
 					]
 				},
@@ -280,7 +309,7 @@ const MODULE = {
 				},
 				{
 					id: "assortment",
-					text: "Что есть у торговца:",
+					text: "Повозка почти пуста: видимо, все уже распродано...",
 					options: [
 						{
 							id: "rice",
@@ -291,17 +320,16 @@ const MODULE = {
 							failure: "buy-failure"
 						},
 						{
-							id: "dagger",
-							text: "Кинжал (3з)",
-							requirement: "GAME.character.inventory.count('dagger-0') < 1",
-							check: "GAME.tryBuy('dagger-0', 3)",
+							id: "arrows",
+							text: "5 стрел (3з)",
+							check: "GAME.tryBuy('arrow-0', 3, 5)",
 							success: "buy-success",
 							failure: "buy-failure"
 						},
 						{
-							id: "start",// TODO Fix the potential bad scenarios of e. g. greeting the trader twice.
-							text: "Отказаться",
-							success: "start",
+							id: "start",
+							text: "Ничего интересного",
+							success: "index",
 						}
 					]
 				},
@@ -318,17 +346,16 @@ const MODULE = {
 							failure: "buy-failure"
 						},
 						{
-							id: "dagger",
-							text: "Кинжал (3з)",
-							check: "GAME.tryBuy('dagger-0', 3)",
-							requirement: "GAME.character.inventory.count('dagger-0') < 1",
+							id: "arrows",
+							text: "5 стрел (3з)",
+							check: "GAME.tryBuy('arrow-0', 3, 5)",
 							success: "buy-success",
 							failure: "buy-failure"
 						},
 						{
 							id: "reject",
 							text: "Отказаться",
-							success: "start"
+							success: "index"
 						}
 					]
 				},
@@ -345,17 +372,16 @@ const MODULE = {
 							failure: "buy-failure"
 						},
 						{
-							id: "dagger",
-							text: "Кинжал (3з)",
-							check: "GAME.tryBuy('dagger-0', 3)",
-							requirement: "GAME.character.inventory.count('dagger-0') < 1",
+							id: "arrows",
+							text: "5 стрел (3з)",
+							check: "GAME.tryBuy('arrow-0', 3, 5)",
 							success: "buy-success",
 							failure: "buy-failure"
 						},
 						{
 							id: "reject",
 							text: "Отказаться",
-							success: "start"
+							success: "index"
 						}
 					]
 				}
@@ -371,21 +397,21 @@ const MODULE = {
 			steps: [
 				{
 					id: "start",
-					text: "Котик сидит на солнышке и греется.",
+					text: "Проходя через небольшой поселок, ты видишь кота, греющегося на солнышке.",
 					options: [
 						{
 							id: "imitate",
-							text: "Взять пример",
+							text: "Тоже посидеть и погреться",
 							success: "me-too"
 						},
 						{
 							id: "pet",
-							text: "Погладить котика и угостить вкусняшкой",
+							text: "Погладить кота и чем-нибудь угостить",
 							success: "get-pet"
 						},
 						{
 							id: "kick",
-							text: "Съесть котика",
+							text: "Пнуть кота",
 							script: "GAME.character.state.karma -= 2;",
 							success: "kick"
 						},
@@ -397,18 +423,18 @@ const MODULE = {
 				},
 				{
 					id: "me-too",
-					text: "Лучи солнца пронизывают тебя насквозь. Котик не спешит, котику хорошо, котик - шаг на пути к просветлению. Ты чувствуешь, что стал лучше понимать мир.",
+					text: "Лучи солнца пронизывают тебя насквозь. Кот не спешит, кот хорошо. Кот спокоен, как Будда. Ты чувствуешь, что тебе есть чему у него поучиться.",
 					script: "GAME.character.state.energy.max ++;",
 					options: [
 						{
 							id: "finish",
-							text: "Покинуть котика"
+							text: "Продолжить путь, оставив кота позади"
 						}
 					]
 				},
 				{
 					id: "get-pet",
-					text: "Ты делишься с котиком частью своей пищи. Котик хочет еще! Теперь он не отстанет от тебя.",
+					text: "Ты делишься с котом своим обедом, и он упорно выпрашивает добавки. Теперь он от тебя не отстанет.",
 					script: "GAME.character.state.satiation.level -= 1;" +
 						"GAME.character.state.karma ++;" +
 						"GAME.character.inventory.add('pet-cat');",
@@ -422,7 +448,7 @@ const MODULE = {
 				{
 					id: "kick",
 					enemy: {
-						name: "Котик",
+						name: "Очень злой кот",
 						health: { max: 3, level: 3 },
 						introText: "Разлегся тут!",
 						success: "victory",
@@ -430,8 +456,8 @@ const MODULE = {
 						actions: [
 							{
 								attack: true,
-								attackText: "Котик бросается в яростную атаку!",
-								successText: "Когти котика полосуют твое лицо!",
+								attackText: "Кот бросается в яростную атаку!",
+								successText: "Когти полосуют твое лицо!",
 								min: 1,
 								max: 5
 							}
@@ -440,7 +466,7 @@ const MODULE = {
 				},
 				{
 					id: "victory",
-					text: "Ты пожираешь тушку котика, стараясь не обращать внимание на муки совести.",
+					text: "Ты отбрасываешь кота подальше, и он, шипя, уползает зализывать раны. И за что ты его?",
 					script: "GAME.satiate(1);",
 					options: [
 						{
@@ -472,34 +498,34 @@ const MODULE = {
 			steps: [
 				{
 					id: "start",
-					text: "Солнце печет.",
+					text: "Солнце печет невыносимо. Пот стекает по лбу...",
 					options: [
 						{
 							id: "ignore",
-							text: "Идти дальше",
+							text: "Заставить себя идти дальше",
 							success: "ignore"
 						},
 						{
 							id: "sit",
-							text: "Присесть на обочину под дерево и отдохнуть",
+							text: "Присесть на обочину, под дерево, и отдохнуть",
 							success: "sit"
 						},
 						{
 							id: "meditate",
-							text: "Медитировать",
+							text: "Попробовать заняться медитацией",
 							success: "meditate"
 						}
 					]
 				},
 				{
 					id: "ignore",
-					text: "Кажется, ты переоценил свои силы",
+					text: "Примерно через час ты понимаешь, что переоценил свои силы. Голова раскалывается, тошнит, сил идти нет. Ты плюхаешься в тень какого-то куста почти без сознания...",
 					script: "GAME.character.state.health.level --;" +
 						"GAME.character.state.satiation.level --;",
 					options: [
 						{
 							id: "ok",
-							text: "Идти дальше"
+							text: "Переждать жару и ити дальше"
 						}
 					]
 				},
@@ -510,18 +536,18 @@ const MODULE = {
 					options: [
 						{
 							id: "ok",
-							text: "Идти дальше"
+							text: "Дождаться вечера и идти дальше"
 						}
 					]
 				},
 				{
 					id: "ignore",
-					text: "...Солнце клонится к закату. Капли пота стекают по лбу, не давая сосредоточиться, а в желудке урчит все громче. Но, по крайней мере, ты не получил солнечный удар.",
+					text: "...Солнце клонится к закату. Капли пота капают со лба на нос, не давая сосредоточиться, а в желудке урчит все громче. Но, по крайней мере, ты не получил солнечный удар.",
 					script: "GAME.character.state.satiation.level --;",// TODO В таких местах стоит добавить сильно больше случайности. В данном случае - зависящей от уровня энергии персонажа?
 					options: [
 						{
 							id: "ok",
-							text: "Идти дальше"
+							text: "И то хорошо"
 						}
 					]
 				}
@@ -537,23 +563,23 @@ const MODULE = {
 			steps: [
 				{
 					id: "start",
-					text: "топ-топ-топ, ничего не происходит, устал",
+					text: "Дорога пересекает степь, почти не сворачивая. Час за часом ты идешь, никого не встречая...",
 					options: [
 						{
 							id: "rest",
-							text: "присесть посреди чистого поля, передохнуть, подумать",
+							text: "Присесть и передохнуть",
 							success: "rest"
 						},
 						{
 							id: "go",
-							text: "упорно переть вперед, не давая себе расслабляться",
+							text: "Упорно идти вперед, не давая себе расслабляться",
 							success: "go"
 						}
 					]
 				},
 				{
 					id: "rest",
-					text: "Вроде и отдохнул, но... Начинается дождь, а ты - в чистом поле. Укрыться негде. Простыл и заболел.",
+					text: "Вскоре после того, как ты садишься отдохнуть, начинается дождь. Посреди степи укрыться негде, и, кажется, ты немного простываешь...",
 					script: "GAME.satiate(1);" +
 						"GAME.character.state.health.level --;",
 					options: [
@@ -565,7 +591,7 @@ const MODULE = {
 				},
 				{
 					id: "go",
-					text: "Упорно идешь ли за ли. Устал, но стал ближе к цели.",
+					text: "Не давая себе расслабиться, ты продолжаешь преодолевать ли за ли. Понемногу тебя одолевает усталость, но ты все ближе к цели!",
 					script: "GAME.character.state.satiation.level --;",
 					options: [
 						{
@@ -586,40 +612,50 @@ const MODULE = {
 			steps: [
 				{
 					id: "start",
-					text: "Луна ярко светит.",
+					text: "Наступает ночь, и ты останавливаешься на ночлег на краю рощи. На смену солнцу приходит луна - полная, сияющая так ярко, что тебе не спится.",
 					options: [
 						{
 							id: "go",
-							text: "Идти дальше, несмотря на ночь",
+							text: "Идти дальше, несмотря на ночь.",
 							success: "go"
 						},
 						{
 							id: "walk",
-							text: "Прогуляться неспеша по окрестностям",
+							text: "Прогуляться неспеша по окрестностям, а потом спать.",
 							success: "walk"
 						},
 						{
 							id: "fire",
-							text: "Развести костер и спать",
+							text: "Пытаться уснуть.",
 							success: "fire"
 						}
 					]
 				},
 				{
 					id: "go",
-					text: "Топаешь всю ночь напролет напролом. Устал, свернул не туда, лучше бы не ходил.",
+					text: "Всю ночь напролет ты идешь и идешь, а потом понимаешь, что в сумерках свернул не туда, и долго возвращаешься назад.",
 					script: "GAME.character.state.satiation.level --;",
 					options: [
 						{
 							id: "ok",
-							text: "Идти дальше"
+							text: "Идти дальше, девять раз проверив направление"
 						}
 					]
 				},
 				{
 					id: "walk",
-					text: "Красиво. Луна. Садишься и медитируешь на луну - получается! Ночь какая-то особая.",
-					script: "GAME.character.state.energy.max ++;",
+					text: "Любуясь на залитый лунным светом пейзаж, ты вдруг ощущаешь в своей душе отголоски понимания; какого-то знания, которое трудно выразить словами, но которое где-то рядом...",
+					options: [
+						{
+							id: "think",
+							script: "GAME.character.state.energy.max ++;",
+							text: "Сосредоточиться"
+						}
+					]
+				},
+				{
+					id: "think",
+					text: "Ты пытаешься четче сформулировать то, что чувствуешь краем сознания. Но понимание усколькает. Ты чувствуешь: полная луна, ночь, туман - это все ответ; но не можешь найди подходящий вопрос.",
 					options: [
 						{
 							id: "ok",
@@ -651,7 +687,7 @@ const MODULE = {
 			steps: [
 				{
 					id: "start",
-					text: "Убеждает присоединиться к странной вере, угрожает иначе побить.",
+					text: "Навстречу тебе по дороге идет здоровяк в балахоне, .Убеждает присоединиться к странной вере, угрожает иначе побить.",
 					options: [
 						{
 							id: "kill",
@@ -1248,7 +1284,27 @@ const MODULE = {
 						{
 							id: "stay",
 							text: "остановиться на ночь (3з)",
-							check: "tryPay(3);",
+							check: "GAME.tryPay(3);",
+							success: "stay",
+							failure: "failure"
+						}
+					]
+				},
+				{
+					id: "failure",
+					text: "У тебя недостаточно денег.",
+					options: [
+						{
+							id: "dice",
+							text: "сыграть в кости",
+							check: "Math.random() > 0.5",
+							failure: "dice-failure",
+							success: "dice-success"
+						},
+						{
+							id: "stay",
+							text: "остановиться на ночь (3з)",
+							check: "GAME.tryPay(3);",
 							success: "stay",
 							failure: "failure"
 						}
@@ -1266,7 +1322,7 @@ const MODULE = {
 						{
 							id: "stay",
 							text: "остановиться на ночь (3з)",
-							check: "tryPay(3);",
+							check: "GAME.tryPay(3);",
 							success: "stay",
 							failure: "failure"
 						}
@@ -1741,251 +1797,21 @@ const MODULE = {
 			]
 		},
 		{
-			id: "chapter-1-merchant",
-			title: "Бродячий торговец",
+			id: "chapter-1-finish",
+			title: "Нашел!",
 			chapters: [ 1 ],
-			requirement: false,
 			cooldowns: {
-				"npc": 2
+				"chapter-1-finish": 1
 			},
 			steps: [
 				{
 					id: "start",
-					text: "По дороге навстречу тебе пара яков тащит повозку торговца. Идущий рядом владелец окликает тебя, предлагая взглянуть на товар.",
+					text: "Ты нашел город и культиватора!",
 					options: [
 						{
-							id: "pill",
-							text: "Пилюля (1з)",
-							requirement: "GAME.character.inventory.count('pill-berserk') < 1",
-							check: "GAME.tryBuy('pill-berserk', 1);",
-							success: "bought",
-							failure: "not-enough"
-						},
-						{
-							id: "spell",
-							text: "Огненный Дождь (3з)",
-							requirement: "GAME.character.inventory.count('heavenly-fire') < 1",
-							check: "GAME.tryBuy('heavenly-fire', 3);",
-							success: "bought",
-							failure: "not-enough"
-						},
-						{
-							id: "quit",
-							text: "Вежливо отказаться"
-						}
-					]
-				},
-				{
-					id: "bought",
-					text: "Что-нибудь еще?..",
-					options: [
-						{
-							id: "pill",
-							text: "Пилюля (1з)",
-							requirement: "GAME.character.inventory.count('pill-berserk') < 1",
-							check: "GAME.tryBuy('pill-berserk', 1);",
-							success: "bought",
-							failure: "not-enough"
-						},
-						{
-							id: "spell",
-							text: "Огненный Дождь (3з)",
-							requirement: "GAME.character.inventory.count('heavenly-fire') < 1",
-							check: "GAME.tryBuy('heavenly-fire', 3);",
-							success: "bought",
-							failure: "not-enough"
-						},
-						{
-							id: "quit",
-							text: "Вежливо отказаться"
-						}
-					]
-				},
-				{
-					id: "not-enough",
-					text: "Но у тебя не хватает денег! Что-нибудь другое, возможно?",
-					options: [
-						{
-							id: "pill",
-							text: "Пилюля (1з)",
-							requirement: "GAME.character.inventory.count('pill-berserk') < 1",
-							check: "GAME.tryBuy('pill-berserk', 1);",
-							success: "bought",
-							failure: "not-enough"
-						},
-						{
-							id: "spell",
-							text: "Огненный Дождь (3з)",
-							requirement: "GAME.character.inventory.count('heavenly-fire') < 1",
-							check: "GAME.tryBuy('heavenly-fire', 3);",
-							success: "bought",
-							failure: "not-enough"
-						},
-						{
-							id: "quit",
-							text: "Вежливо отказаться"
-						}
-					]
-				}
-			]
-		},
-		{
-			id: "chapter-1-swamp",
-			title: "Топи",
-			chapters: [ 1 ],
-			requirement: false,
-			cooldowns: {
-				"locations": 2
-			},
-			steps: [
-				{
-					id: "start",
-					text: "Земля постепенно становится все более заболоченной. Траву местами сменяет мох, и все чаще дорогу преграждают ручейки и озерца.",
-					options: [
-						{
-							id: "ok",
-							text: "Ну и что? Мне не привыкать ходить по болотам. Люблю их!",
-							success: "swamp"
-						},
-						{
-							id: "leave",
-							text: "Кошмар какой! Срочно выбираться отсюда.",
-							check: "Math.random() > 0.5",
-							success: "finish",
-							failure: "swamp"
-						}
-					]
-				},
-				{
-					id: "finish",
-					text: "После недолгих поисков ты находишь тропинку, постепенно превращающуюся в торную дорогу, огибающую трясины и озера стороной.",
-					options: [
-						{
-							id: "ok",
-							text: "Вознести хвалу духам-хранителям и идти дальше."
-						}
-					]
-				},
-				{
-					id: "swamp",
-					text: "Петляя и теряясь в зарослях рогоза, тропа в конце концов приводит тебя к озеру и... уходит под воду.",
-					options: [
-						{
-							id: "ok",
-							text: "Напиться воды.",
-							check: "(GAME.character.state.health.level > 1) && (Math.random() > 0.5)",
-							success: "dodged",
-							failure: "not dodged"
-						},
-						{
-							id: "leave",
-							text: "Искать способ выбраться отсюда.",
-							script: "GAME.character.state.satiation --;",
-							check: "Math.random() > 0.5",
-							success: "finish",
-							failure: "still swamp"
-						}
-					]
-				},
-				{
-					id: "still swamp",
-					text: "Спустя долгое время ты выбираешься на еще одну тропинку... Или ту же самую?..",
-					script: "GAME.character.state.satiation --;",
-					options: [
-						{
-							id: "leave",
-							text: "Идти по тропе",
-							check: "Math.random() > 0.5",
-							success: "finish",
-							failure: "swamp"
-						}
-					]
-				},
-				{
-					id: "dodged",
-					text: "Наклонившись над озером, чтобы зачерпнуть воды, ты вовремя замечаешь, как со дна поднимаются пузыри - и вовремя отскакиваешь назад!",
-					options: [
-						{
-							id: "ok",
-							text: "Бой",
-							success: "fight"
-						},
-						{
-							id: "leave",
-							text: "Попытаться сбежать",
-							check: "Math.random() > 0.5",
-							success: "run away",
-							failure: "fight"
-						}
-					]
-				},
-				{
-					id: "not dodged",
-					text: "Наклонившись над озером, чтобы зачерпнуть воды, ты поскальзываешься и падаешь прямо в воду... Навстречу поднимающимся из глубины щупальцам!",
-					script: "GAME.character.state.health.level --;",
-					options: [
-						{
-							id: "ok",
-							text: "Бой",
-							success: "fight"
-						}
-					]
-				},
-				{
-					id: "fight",
-					enemy: {
-						name: "Болотный спрут",
-						health: { max: 10, level: 10 },
-						introText: "Гигантский спрут вылезает из болота!",
-						success: "victory",
-						failure: "defeat",
-						actions: [
-							{
-								attack: true,
-								attackText: "Спрут пытается обмотать тебя щупальцем!",
-								successText: "Кончик щупальца проникает тебе в рот!",
-								min: 1,
-								max: 4
-							},
-							{
-								attack: false,
-								attackText: "С неожиданным проворством спрут отползает обратно в болото...",
-								successText: "Твоя атака разрушает все на том месте, где... уже нет спрута.",
-								min: 1,
-								max: 2
-							}
-						]
-					},
-				},
-				{
-					id: "defeat",
-					text: "Ты бессильно трепыхаешься, с ужасом наблюдая щупальце, копающееся в твоих кишках...",
-					options: [
-						{
-							id: "quit",
-							death: true,
-							text: "Перерождение"
-						}
-					]
-				},
-				{
-					id: "victory",
-					text: "Вспоров монстру брюхо, ты извлекаешь из его внутренностей ядро - и отправляешься дальше в путь.",
-					script: "GAME.character.inventory.add('monster-core-4');",
-					options: [
-						{
-							id: "ok",
-							text: "Вознести хвалу духам-хранителям и идти дальше."
-						}
-					]
-				},
-				{
-					id: "run away",
-					text: "В ужасе ты бежишь, не разбирая пути, пока наконец не выбираешься на торную дорогу, уводящую прочь от болот с их чудищами.",
-					options: [
-						{
-							id: "ok",
-							text: "Вознести хвалу духам-хранителям и идти дальше."
+							id: "start",
+							text: "Поприветствовать и напомнить про обещание",
+							chapterFinish: true
 						}
 					]
 				}
@@ -2083,6 +1909,28 @@ const MODULE = {
 					max: 4
 				}
 			]
+		},
+		{
+			id: "arrow-0",
+			name: "Обычная стрела",
+			description: "Бронзовый ромбовидный наконечник. Бамбуковое древко. Оперение - из гусиного пера, водостойкое.",
+			actions: [
+				{
+					id: "arrow-shoot",
+					attack: true,
+					consume: true,
+					name: "Выстрелить",
+					attackText: "Ты стреляешь во врага...",
+					successText: "Стрела попадает точно в цель!",
+					min: 2,
+					max: 3
+				}
+			]
+		},
+		{
+			id: "bow-0",
+			name: "Охотничий лук",
+			description: "Обычный лук из дерева, сухожилий и роговых накладок. Небольшой, что позволяет использовать его для верховой стрельбы."
 		},
 		{
 			id: "pet-cat",
