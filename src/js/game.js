@@ -65,7 +65,7 @@ class Game {
 	continue() {
 		if (typeof this.battle !== "undefined" && this.battle !== null) {
 			UI.setMode("fight");
-			this.refreshFight(this.battle.log);
+			this.refreshFight();
 		} else {
 			UI.setMode("peace");
 			UI.updatePeace();
@@ -123,9 +123,9 @@ class Game {
 	}
 
 	startFight(enemy) {
-		this.battle = new Battle(enemy);
+		this.battle = new Battle(enemy, enemy.introText);
 		UI.setMode("fight");
-		this.refreshFight(enemy.introText);
+		this.refreshFight();
 	}
 
 	refreshFight() {
