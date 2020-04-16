@@ -2,8 +2,17 @@ class UI {
 	static setMode(mode) {
 		let elScreens = document.getElementsByClassName("screen");
 		switch (mode) {
-			case "menu": UI.updateMenu(); break;
-			case "inventory": UI.updateInventory(); break;
+			case "menu":
+				UI.updateMenu();
+				document.getElementById("character-bar").style['display'] = "none";
+				break;
+			case "inventory":
+				UI.updateInventory();
+				document.getElementById("character-bar").style['display'] = "flex";
+				break;
+			default:
+				document.getElementById("character-bar").style['display'] = "flex";
+				break;
 			// TODO Should update any mode.
 		}
 		for (let screen of elScreens) {
@@ -93,14 +102,33 @@ class UI {
 		document.getElementById("fight-options").appendChild(elOption);
 	}
 
+	static updateStat(htmlId, statValue) {
+		let s = document.getElementById(htmlId).innerHTML;
+		let n = NaN;
+		if (s !== "") {
+			n = Number.parseInt(s);
+		}
+		document.getElementById(htmlId).innerHTML = statValue;
+		if (n < statValue || n > statValue) {
+			var el = document.getElementById(htmlId);
+			el.className = "";
+			void el.offsetHeight;
+			el.className = n < statValue ? "green-flare" : "red-flare";
+		}
+	}
+
 	static updateState() {
 		let state = GAME.character.state;
-		document.getElementById("state-energy").innerHTML = state.energy.level + "/" + state.energy.max;
-		document.getElementById("state-fame").innerHTML = state.fame;
-		document.getElementById("state-health").innerHTML = state.health.level + "/" + state.health.max;
-		document.getElementById("state-karma").innerHTML = state.karma > 0 ? ("+" + state.karma) : state.karma;
-		document.getElementById("state-money").innerHTML = state.money;
-		document.getElementById("state-satiation").innerHTML = state.satiation.level + "/" + state.satiation.max;
+		UI.updateStat("state-energy-level", state.energy.level);
+		UI.updateStat("state-energy-max", state.energy.max);
+		UI.updateStat("state-fame", state.fame);
+		UI.updateStat("state-health-level", state.health.level);
+		UI.updateStat("state-health-max", state.health.max);
+		UI.updateStat("state-karma", state.karma);
+		document.getElementById("state-karma-sign").innerHTML = state.karma > 0 ? "+" : "";
+		UI.updateStat("state-money", state.money);
+		UI.updateStat("state-satiation-level", state.satiation.level);
+		UI.updateStat("state-satiation-max", state.satiation.max);
 	}
 
 	static updateFight(enemyName, enemyHealth, log) {

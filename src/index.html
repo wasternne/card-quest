@@ -1,380 +1,400 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no">
-    <title>Xianxia</title>
-    <script src="module.js"></script>
-    <style>
-        .grey { color: #999; }
-        .red { color: #bf8f8f; }
-        .green { color: #a1bba1; }
+	<meta charset="UTF-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no">
+	<title>Xianxia</title>
+	<script src="module.js"></script>
+	<style>
 
-        body {
-            padding: 0;
-            margin: 0;
-            font-family: sans-serif;
-        }
+		.grey { color: #999; }
+		.red { color: #bf8f8f; }
+		.green { color: #a1bba1; }
 
-        #container {
-            display: flex;
-            flex-direction: column;
-            flex-wrap: nowrap;
-            justify-content: flex-start;
-            align-content: stretch;
-            align-items: flex-start;
+		.red-flare { animation: flare-red 1s; }
+		.green-flare { animation: flare-green 1s; }
+		@keyframes flare-red {
+			0% {
+				color: #c00;
+			}
+			100% {
+				color: #999;
+			}
+		}
+		@keyframes flare-green {
+			0% {
+				color: #0c0;
+			}
+			100% {
+				color: #999;
+			}
+		}
 
-            position: fixed;
-            top: 0;
-            bottom: 0;
-            left: 0;
-            right: 0;
-            padding: 0;
-            margin: 0;
-            background-color: #999;
-            color: #a9a8a7;
-        }
+		body {
+			padding: 0;
+			margin: 0;
+			font-family: sans-serif;
+		}
 
-        .screen {
-            flex: 1 1 auto;
-            align-self: stretch;
+		#container {
+			display: flex;
+			flex-direction: column;
+			flex-wrap: nowrap;
+			justify-content: flex-start;
+			align-content: stretch;
+			align-items: flex-start;
 
-            display: flex;
-            flex-direction: column;
-            justify-content: center;
+			position: fixed;
+			top: 0;
+			bottom: 0;
+			left: 0;
+			right: 0;
+			padding: 0;
+			margin: 0;
+			background-color: #999;
+			color: #a9a8a7;
+		}
 
-            background-size: cover;
-            background-position: center;
-            background-image: url("https://i.pinimg.com/originals/33/38/80/333880c4aa601d988b2f556a2f621baa.jpg");
-        }
+		.screen {
+			flex: 1 1 auto;
+			align-self: stretch;
 
-        #card-container {
-            flex: 1 1 auto;
-            align-self: center;
+			display: flex;
+			flex-direction: column;
+			justify-content: center;
 
-            display: flex;
-            flex-direction: column;
-            justify-content: center;
-        }
+			background-size: cover;
+			background-position: center;
+			background-image: url("https://i.pinimg.com/originals/33/38/80/333880c4aa601d988b2f556a2f621baa.jpg");
+		}
 
-        #card, #fight {
-            flex: 1 1 auto;
-            align-self: center;
+		#card-container {
+			flex: 1 1 auto;
+			align-self: center;
 
-            display: flex;
-            flex-direction: column;
+			display: flex;
+			flex-direction: column;
+			justify-content: center;
+		}
 
-            margin: 8px;
-            border: 1px solid #666;
-            max-height: 480px;
-            max-width: 360px;
-            /* width: 100%; TODO Too short text leads to too narrow window. But 100% width looks bad, too. */
-            text-align: center;
-            border-radius: 10px;
-            background-color: #444;
-            box-shadow: 0 0 4px 0px #000000aa;
-        }
+		#card, #fight {
+			flex: 1 1 auto;
+			align-self: center;
 
-        #card-title, #fight-title {
-            flex: 0 0 auto;
+			display: flex;
+			flex-direction: column;
 
-            display: flex;
-            justify-content: center;
-            flex-direction: column;
+			margin: 8px;
+			border: 1px solid #666;
+			max-height: 480px;
+			max-width: 360px;
+			/* width: 100%; TODO Too short text leads to too narrow window. But 100% width looks bad, too. */
+			text-align: center;
+			border-radius: 10px;
+			background-color: #444;
+			box-shadow: 0 0 4px 0px #000000aa;
+		}
 
-            height: 24px;
-            font-size: large;
-        }
+		#card-title, #fight-title {
+			flex: 0 0 auto;
 
-        #card-img, #fight-img {
-            flex: 1 1 auto;
-            align-self: stretch;
+			display: flex;
+			justify-content: center;
+			flex-direction: column;
 
-            max-width: 360px;
-            max-height: 480px; /* TODO Same restrictions as those of the card itself - fix it. */
-            min-width: 240px; /* TODO Remake all of this. Card should grow as much as possible, but not more than needed to show the full img. Use flex-basis? */
-            background-color: #999;
-            margin: 0 4px;
-            border-radius: 4px;
-            box-shadow: inset 0 0 4px 0px #000;
+			height: 24px;
+			font-size: large;
+		}
 
-            background-size: cover;
-            background-position: center;
-            background-image: url("https://www.artranked.com/images/67/67489df9719fdec55781bdc55441ceb7.jpeg");
-        }
+		#card-img, #fight-img {
+			flex: 1 1 auto;
+			align-self: stretch;
 
-        #card-text, #fight-text {
-            flex: 0 0 auto;
+			max-width: 360px;
+			max-height: 480px; /* TODO Same restrictions as those of the card itself - fix it. */
+			min-width: 240px; /* TODO Remake all of this. Card should grow as much as possible, but not more than needed to show the full img. Use flex-basis? */
+			background-color: #999;
+			margin: 0 4px;
+			border-radius: 4px;
+			box-shadow: inset 0 0 4px 0px #000;
 
-            margin: 4px;
-        }
+			background-size: cover;
+			background-position: center;
+			background-image: url("https://www.artranked.com/images/67/67489df9719fdec55781bdc55441ceb7.jpeg");
+		}
 
-        #card-options, #fight-options {
-            flex: 0 0 auto;
-        }
+		#card-text, #fight-text {
+			flex: 0 0 auto;
 
-        #fight-options {
-            display: flex;
-            flex-direction: row;
-            align-items: center;
-            flex-wrap: wrap;
-        }
+			margin: 4px;
+		}
 
-        .card-option, .fight-option, .fight-option-end {
-            border: 1px solid #222;
-            margin: 0px 4px 4px 4px;
-            padding: 2px 4px;
-            border-radius: 6px;
-            background-color: #333;
-            min-height: 24px;
-            box-shadow: 0 0 4px 0px #0000005e;
+		#card-options, #fight-options {
+			flex: 0 0 auto;
+		}
 
-            display: flex;
-            flex-direction: row;
-            align-items: center;
-        }
-        .fight-option {
-            flex: 1 1 auto;
-        }
-        .item-option {
-            margin: 4px 0 0 0;
-            border-top: 1px solid #444;
-            padding: 2px 4px;
-            background-color: #333;
-            min-height: 24px;
+		#fight-options {
+			display: flex;
+			flex-direction: row;
+			align-items: center;
+			flex-wrap: wrap;
+		}
 
-            display: flex;
-            flex-direction: row;
-            align-items: center;
-        }
-        .card-option, .fight-option-end {
-            justify-content: center;
-        }
+		.card-option, .fight-option, .fight-option-end {
+			border: 1px solid #222;
+			margin: 0px 4px 4px 4px;
+			padding: 2px 4px;
+			border-radius: 6px;
+			background-color: #333;
+			min-height: 24px;
+			box-shadow: 0 0 4px 0px #0000005e;
 
-        .fight-option.unavailable {
-            color: #666;
-        }
+			display: flex;
+			flex-direction: row;
+			align-items: center;
+		}
+		.fight-option {
+			flex: 1 1 auto;
+		}
+		.item-option {
+			margin: 4px 0 0 0;
+			border-top: 1px solid #444;
+			padding: 2px 4px;
+			background-color: #333;
+			min-height: 24px;
 
-        .item-option-cost, .fight-option-cost {
-            flex: 0 0 auto;
-            font-size: small;
-            margin-left: 4px;
-        }
+			display: flex;
+			flex-direction: row;
+			align-items: center;
+		}
+		.card-option, .fight-option-end {
+			justify-content: center;
+		}
 
-        .item-option-name, .fight-option-name {
-            flex: 1 1 auto;
-            text-align: left;
-        }
+		.fight-option.unavailable {
+			color: #666;
+		}
 
-        #character-bar {
-            flex: 0 1 auto;
-            align-self: stretch;
+		.item-option-cost, .fight-option-cost {
+			flex: 0 0 auto;
+			font-size: small;
+			margin-left: 4px;
+		}
 
-            display: flex;
-            flex-direction: row;
-            flex-wrap: nowrap;
-            align-content: stretch;
+		.item-option-name, .fight-option-name {
+			flex: 1 1 auto;
+			text-align: left;
+		}
 
-            padding: 5px;
-            border-top: 1px solid #444;
-            background-color: #333;
-            box-shadow: 0 0 4px 0px #000000aa;
-        }
+		#character-bar {
+			flex: 0 1 auto;
+			align-self: stretch;
 
-        #character-portrait, .item-portrait {
-            flex: 0 1 auto;
+			display: flex;
+			flex-direction: row;
+			flex-wrap: nowrap;
+			align-content: stretch;
 
-            width: 64px;
-            min-width: 64px;
-            height: 64px;
+			padding: 5px;
+			border-top: 1px solid #444;
+			background-color: #333;
+			box-shadow: 0 0 4px 0px #000000aa;
+		}
 
-            background-color: #999;
-            border-radius: 4px;
-            box-shadow: inset 0 0 4px 0px #000;
+		#character-portrait, .item-portrait {
+			flex: 0 1 auto;
 
-            background-size: cover;
-            background-position: center;
-            background-image: url("https://vignette.wikia.nocookie.net/dynastywarriors/images/0/0a/Terumoto-nobuambitsouzou.png");
-        }
+			width: 64px;
+			min-width: 64px;
+			height: 64px;
 
-        #parameter-bar {
-            flex: 1 1 auto;
-            align-self: stretch;
+			background-color: #999;
+			border-radius: 4px;
+			box-shadow: inset 0 0 4px 0px #000;
 
-            display: flex;
-            flex-direction: column;
-        }
+			background-size: cover;
+			background-position: center;
+			background-image: url("https://vignette.wikia.nocookie.net/dynastywarriors/images/0/0a/Terumoto-nobuambitsouzou.png");
+		}
 
-        .parameter-row {
-            flex: 1 1 auto;
+		#parameter-bar {
+			flex: 1 1 auto;
+			align-self: stretch;
 
-            display: flex;
-            flex-direction: row;
-            flex-wrap: wrap;
-            justify-content: space-around;
-        }
+			display: flex;
+			flex-direction: column;
+		}
 
-        .parameter {
-            flex: 0 1 auto;
-            align-self: center;
+		.parameter-row {
+			flex: 1 1 auto;
 
-            text-align: center;
-            margin: 0 2px;
-        }
+			display: flex;
+			flex-direction: row;
+			flex-wrap: wrap;
+			justify-content: space-around;
+		}
 
-        .header-bar {
-            flex: 0 0 auto;
-            display: flex;
-            flex-direction: row;
-            border-bottom: 1px solid #444;
-            background-color: #333;
-            box-shadow: 0 0 4px 0px #000000aa;
-        }
+		.parameter {
+			flex: 0 1 auto;
+			align-self: center;
 
-        .header-button {
-            border: 1px solid #222;
-            margin: 2px;
-            padding: 2px 4px;
-            border-radius: 6px;
-            background-color: #333;
-            min-height: 24px;
-            box-shadow: 0 0 4px 0px #0000005e;
+			text-align: center;
+			margin: 0 2px;
+		}
 
-            display: flex;
-            flex-direction: row;
-            align-items: center;
-        }
+		.header-bar {
+			flex: 0 0 auto;
+			display: flex;
+			flex-direction: row;
+			border-bottom: 1px solid #444;
+			background-color: #333;
+			box-shadow: 0 0 4px 0px #000000aa;
+		}
 
-        .header-button.inactive {
-            border: none;
-            box-shadow: none;
-        }
+		.header-button {
+			border: 1px solid #222;
+			margin: 2px;
+			padding: 2px 4px;
+			border-radius: 6px;
+			background-color: #333;
+			min-height: 24px;
+			box-shadow: 0 0 4px 0px #0000005e;
 
-        #inventory-body {
-            flex: 1 1 auto;
+			display: flex;
+			flex-direction: row;
+			align-items: center;
+		}
 
-            display: flex;
-            flex-direction: column;
-            justify-items: start;
-            align-items: center;
-        }
+		.header-button.inactive {
+			border: none;
+			box-shadow: none;
+		}
 
-        .item-full {
-            display: flex;
-            flex-direction: column;
+		#inventory-body {
+			flex: 1 1 auto;
 
-            margin: 4px 4px 0 4px;
-            padding: 4px;
-            border: 1px solid #444;
-            border-radius: 6px;
-            background-color: #333;
-            box-shadow: 0 0 4px 0px #000000aa;
-            max-width: 360px;
-        }
-        .item-top {
-            display: flex;
-            flex-direction: row;
-        }
-        .item-description {
-            padding-left: 4px;
-        }
-        .item-title {
-            display: flex;
-            flex-direction: row;
-            align-content: space-between;
-            align-items: center;
-        }
-        .item-name {
-            flex: 1 1 auto;
+			display: flex;
+			flex-direction: column;
+			justify-items: start;
+			align-items: center;
+		}
 
-            font-size: large;
-        }
-        .item-count {
-            flex: 0 0 auto;
+		.item-full {
+			display: flex;
+			flex-direction: column;
 
-            text-align: right;
-        }
-        .item-option {
+			margin: 4px 4px 0 4px;
+			padding: 4px;
+			border: 1px solid #444;
+			border-radius: 6px;
+			background-color: #333;
+			box-shadow: 0 0 4px 0px #000000aa;
+			max-width: 360px;
+		}
+		.item-top {
+			display: flex;
+			flex-direction: row;
+		}
+		.item-description {
+			padding-left: 4px;
+		}
+		.item-title {
+			display: flex;
+			flex-direction: row;
+			align-content: space-between;
+			align-items: center;
+		}
+		.item-name {
+			flex: 1 1 auto;
 
-        }
+			font-size: large;
+		}
+		.item-count {
+			flex: 0 0 auto;
 
-        #menu-container {
-            display: flex;
-            flex-direction: row;
-            flex-wrap: wrap;
-            align-self: center;
-            max-width: 360px;
-        }
-        .menu-item {
-            flex: 1 1 360px;
+			text-align: right;
+		}
+		.item-option {
 
-            text-align: center;
-            margin: 4px 4px 0 4px;
-            padding: 4px;
-            border: 1px solid #444;
-            border-radius: 6px;
-            background-color: #333;
-            box-shadow: 0 0 4px 0px #000000aa;
-        }
+		}
 
-        .menu-item.unavailable {
-            color: #666;
-        }
-    </style>
+		#menu-container {
+			display: flex;
+			flex-direction: row;
+			flex-wrap: wrap;
+			align-self: center;
+			max-width: 360px;
+		}
+		.menu-item {
+			flex: 1 1 360px;
+
+			text-align: center;
+			margin: 4px 4px 0 4px;
+			padding: 4px;
+			border: 1px solid #444;
+			border-radius: 6px;
+			background-color: #333;
+			box-shadow: 0 0 4px 0px #000000aa;
+		}
+
+		.menu-item.unavailable {
+			color: #666;
+		}
+	</style>
 </head>
 <body>
 <div id="container">
-    <div class="screen" id="screen-menu">
-        <div id="menu-container">
-        </div>
-    </div>
-    <div class="screen" id="screen-fight">
-        <div id="fight">
-            <div id="fight-title"></div>
-            <div>Здоровье врага:&nbsp;<span id="enemy-health"></span></div>
-            <div id="fight-img"></div>
-            <div id="fight-text"></div>
-            <div id="fight-options"></div>
-        </div>
-    </div>
-    <div class="screen" id="screen-inventory">
-        <div class="header-bar">
-            <div id="inventory-menu-button" class="header-button" onclick="UI.setMode('menu')">Menu</div>
-            <div class="header-button inactive">Inventory</div>
-            <div id="inventory-game-button" class="header-button" onclick="UI.setMode('peace')">Game</div>
-        </div>
-        <div id="inventory-body"></div>
-    </div>
-    <div class="screen" id="screen-peace">
-        <div class="header-bar">
-            <div id="menu-button" class="header-button" onclick="UI.setMode('menu')">Menu</div>
-            <div id="inventory-button" class="header-button" onclick="UI.updateInventory();UI.setMode('inventory');">Inventory</div><!--TODO Move onclick to code?-->
-            <div class="header-button inactive">Game</div>
-        </div>
-        <div id="card-container">
-            <div id="card">
-                <div id="card-title"></div>
-                <div id="card-img"></div>
-                <div id="card-text"></div>
-                <div id="card-options"></div>
-            </div>
-        </div>
-    </div>
-    <div id="character-bar">
-        <div id="character-portrait"></div>
-        <div id="parameter-bar">
-            <div class="parameter-row">
-                <span class="parameter">Здоровье&nbsp;<span id="state-health"></span></span>
-                <span class="parameter">Сытость&nbsp;<span id="state-satiation"></span></span>
-                <span class="parameter">Энергия&nbsp;<span id="state-energy"></span></span>
-            </div>
-            <div class="parameter-row">
-                <span class="parameter">Золото&nbsp;<span id="state-money"></span></span>
-                <span class="parameter">Карма&nbsp;<span id="state-karma"></span></span>
-                <span class="parameter">Слава&nbsp;<span id="state-fame"></span></span>
-            </div>
-        </div>
-    </div>
+	<div class="screen" id="screen-menu">
+		<div id="menu-container">
+		</div>
+	</div>
+	<div class="screen" id="screen-fight">
+		<div id="fight">
+			<div id="fight-title"></div>
+			<div>Здоровье врага:&nbsp;<span id="enemy-health"></span></div>
+			<div id="fight-img"></div>
+			<div id="fight-text"></div>
+			<div id="fight-options"></div>
+		</div>
+	</div>
+	<div class="screen" id="screen-inventory">
+		<div class="header-bar">
+			<div id="inventory-menu-button" class="header-button" onclick="UI.setMode('menu')">Menu</div>
+			<div class="header-button inactive">Inventory</div>
+			<div id="inventory-game-button" class="header-button" onclick="UI.setMode('peace')">Game</div>
+		</div>
+		<div id="inventory-body"></div>
+	</div>
+	<div class="screen" id="screen-peace">
+		<div class="header-bar">
+			<div id="menu-button" class="header-button" onclick="UI.setMode('menu')">Menu</div>
+			<div id="inventory-button" class="header-button" onclick="UI.updateInventory();UI.setMode('inventory');">Inventory</div><!--TODO Move onclick to code?-->
+			<div class="header-button inactive">Game</div>
+		</div>
+		<div id="card-container">
+			<div id="card">
+				<div id="card-title"></div>
+				<div id="card-img"></div>
+				<div id="card-text"></div>
+				<div id="card-options"></div>
+			</div>
+		</div>
+	</div>
+	<div id="character-bar">
+		<div id="character-portrait"></div>
+		<div id="parameter-bar">
+			<div class="parameter-row">
+				<span class="parameter">Здоровье&nbsp;<span id="state-health-level"></span>/<span id="state-health-max"></span></span>
+				<span class="parameter">Сытость&nbsp;<span id="state-satiation-level"></span>/<span id="state-satiation-max"></span></span>
+				<span class="parameter">Энергия&nbsp;<span id="state-energy-level"></span>/<span id="state-energy-max"></span></span>
+			</div>
+			<div class="parameter-row">
+				<span class="parameter">Золото&nbsp;<span id="state-money"></span></span>
+				<span class="parameter">Карма&nbsp;<span id="state-karma-sign"></span><span id="state-karma"></span></span>
+				<span class="parameter">Слава&nbsp;<span id="state-fame"></span></span>
+			</div>
+		</div>
+	</div>
 </div>
 <script src="./js/action.js"></script>
 <script src="./js/battle.js"></script>
