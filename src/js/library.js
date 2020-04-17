@@ -1,12 +1,7 @@
 class Library {
 	constructor(data) {
 		this.cards = data.cards.map(card => new Card(card));
-		this.deathCards = {};
-		for (let deathId in data.deaths) {
-			if (!data.deaths.hasOwnProperty(deathId)) continue;
-			let deathCardId = data.deaths[deathId];
-			this.deathCards[deathId] = deathCardId;
-		}
+		this.deathCards = data.deaths;
 		this.items = {};
 		data.items.forEach(item => this.items[item.id] = new Item(item));
 		this.initialSave = data.initialSave;
