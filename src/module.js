@@ -1168,7 +1168,7 @@ const MODULE = {
 				},
 				{
 					id: "victory",
-					text: "Ты избавляешь попрошайку от страданий, нанося ему последний удар.",
+					text: "Ты добиваешь попрошайку, нанося ему последний удар.",
 					options: [
 						{
 							id: "ok",
@@ -1820,12 +1820,11 @@ const MODULE = {
 					]
 				}
 			]
-		}
-	],
-	deaths: [
+		},
 		{
-			id: "health",
+			id: "death-health",
 			title: "Смерть",
+			requirement: "GAME.character.state.health.level <= 0",
 			steps: [
 				{
 					id: "start",
@@ -1841,8 +1840,9 @@ const MODULE = {
 			]
 		},
 		{
-			id: "satiation",
+			id: "death-satiation",
 			title: "Смерть",
+			requirement: "GAME.character.state.satiation.level <= 0",
 			steps: [
 				{
 					id: "start",
@@ -1858,7 +1858,8 @@ const MODULE = {
 			]
 		},
 		{
-			id: "karma",
+			id: "death-karma",
+			requirement: "GAME.character.state.karma <= Game.MIN_KARMA",
 			title: "Превращение в демона",
 			steps: [
 				{
@@ -1875,6 +1876,11 @@ const MODULE = {
 			]
 		}
 	],
+	deaths: {
+		"health": "death-health",
+		"satiation": "death-satiation",
+		"karma": "death-karma",
+	},
 	items: [
 		{
 			id: "monster-core-4",

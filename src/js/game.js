@@ -1,6 +1,6 @@
 class Game {
 
-	static MIN_KARMA = -100;
+	static MIN_KARMA = -5;
 
 	constructor(save) {
 		this.character = new Character(save);
@@ -194,17 +194,17 @@ class Game {
 
 		// Check if the player is yet alive
 		if (this.character.state.health.level <= 0) {
-			this.card = LIBRARY.deathCards.health;
+			this.card = this.deck.find(c => c.id === LIBRARY.deathCards.health);
 			this.step = this.card.steps["start"];
 			this.openCard();
 			return;
 		} else if (this.character.state.satiation.level <= 0) {
-			this.card = LIBRARY.deathCards.satiation;
+			this.card = this.deck.find(c => c.id === LIBRARY.deathCards.satiation);
 			this.step = this.card.steps["start"];
 			this.openCard();
 			return;
 		} else if (this.character.state.karma <= Game.MIN_KARMA) {
-			this.card = LIBRARY.deathCards.karma;
+			this.card = this.deck.find(c => c.id === LIBRARY.deathCards.karma);
 			this.step = this.card.steps["start"];
 			this.openCard();
 			return;

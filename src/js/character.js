@@ -20,7 +20,7 @@ class Character {
 		this.inventory = new Inventory();
 		for (let itemId in save.character.inventory) {
 			if (!save.character.inventory.hasOwnProperty(itemId)) continue;
-			this.inventory.add(itemId, save.character.inventory[itemId]);
+			this.inventory.add(itemId, save.character.inventory[itemId], false);
 		}
 		this.relations = {};
 		for (let relationKey in save.character.relations) {

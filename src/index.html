@@ -13,6 +13,7 @@
 
 		.red-flare { animation: flare-red 1s; }
 		.green-flare { animation: flare-green 1s; }
+		.inventory-flare { animation: flare-inventory 2s; }
 		@keyframes flare-red {
 			0% {
 				color: #c00;
@@ -27,6 +28,36 @@
 			}
 			100% {
 				color: #999;
+			}
+		}
+		@keyframes flare-inventory {
+			0% {
+				color: #999;
+				border-color: #222;
+			}
+			5% {
+				color: #ffdb99;
+				border-color: #cca022;
+			}
+			10% {
+				color: #999;
+				border-color: #222;
+			}
+			20% {
+				color: #ccc199;
+				border-color: #998022;
+			}
+			40% {
+				color: #999;
+				border-color: #222;
+			}
+			50% {
+				color: #bbb499;
+				border-color: #665b22;
+			}
+			100% {
+				color: #999;
+				border-color: #222;
 			}
 		}
 

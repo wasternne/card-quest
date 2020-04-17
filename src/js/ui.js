@@ -117,6 +117,13 @@ class UI {
 		}
 	}
 
+	static blinkInventory() {
+		var el = document.getElementById("inventory-button");
+		el.classList.toggle("inventory-flare", false);
+		void el.offsetHeight;
+		el.classList.toggle("inventory-flare", true);
+	}
+
 	static updateState() {
 		let state = GAME.character.state;
 		UI.updateStat("state-energy-level", state.energy.level);

@@ -18,9 +18,10 @@ class Inventory {
 		}
 	};
 
-	add(itemId, count = 1) {
+	add(itemId, count = 1, blink = false) {
 		let c = this.count(itemId);
 		this.items[itemId] = c + count;
+		if (blink) UI.blinkInventory();
 	}
 
 	saveObject() {
